@@ -219,7 +219,8 @@ export const team3Jobs = [
         '사용자가 초안을 승인했습니다. SKILL.md 의 3~7단계를 이어서 진행한다.',
         `- 4단계의 로컬 레이아웃 렌더는 건너뛰고 CI 렌더에 맡긴다.`,
         `- 5단계: 지금 브랜치에서 \`cardnews/${slug}\` 브랜치를 새로 만들어(git switch -c) 커밋하고 그 브랜치로 push 한다. PR 은 만들지 않는다. 강제 push 금지.`,
-        '- 렌더 커밋을 기다릴 때는 git ls-remote 로 1분 간격 확인, 최대 20분. 그 뒤 pull.',
+        '- 렌더 커밋("cardnews: render PNG")을 기다릴 때는 git ls-remote 로 1분 간격 확인, 최대 20분. 그 뒤 pull 해서 out/*.png 가 실제로 생겼는지 확인한다.',
+        '- 20분 안에 렌더 커밋이 없거나 PNG 가 없으면 성공이라고 하지 말고 마지막 줄 앞에 `RENDER: failed <짐작되는 이유>` 를 쓴다(예: Unsplash 시간당 한도).',
         '- 6단계 시각 검수, 7단계 압축(node scripts/pack-deck.mjs)까지 한다.',
         COMMON_RULES.replace('- git commit·push 를 하지 않는다(이 작업에서 따로 허락한 경우 제외).\n', ''),
         `맨 마지막 줄에 \`ZIP: cardnews/dist/${slug}.zip\` 처럼 압축 파일 경로를 쓴다.`,
@@ -238,7 +239,11 @@ export const team3Jobs = [
           if (fs.existsSync(s)) files.push(copyNoOverwrite(s, path.join(dest, path.basename(f))));
         }
       }
-      if (!r.ok && !files.length) throw new Error(r.error);
+      const hasCards = ctx.cfg.demo || files.some((f) => /\.zip$/i.test(f) || /overview\.png$/i.test(f));
+      if (!hasCards) {
+        const why = lineValue(r.result, 'RENDER') || (r.ok ? '' : r.error);
+        throw new Error(`렌더된 카드(PNG·압축 파일)가 없습니다${why ? ` — ${why}` : ''}. GitHub Actions '카드뉴스 렌더' 가 실패했을 수 있습니다(Unsplash 시간당 사진 한도가 흔한 원인). 1시간 뒤 Actions 에서 '카드뉴스 렌더 → Run workflow'(브랜치 cardnews/${slug}, deck ${slug})를 실행하거나 이 작업을 [다시 요청]하세요.`);
+      }
       const capFile = files.find((f) => f.endsWith('caption.txt'));
       const caption = capFile ? fs.readFileSync(capFile, 'utf8') : '(인스타그램 문구 파일 없음)';
       return {
