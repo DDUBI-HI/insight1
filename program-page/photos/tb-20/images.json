@@ -1,0 +1,126 @@
+{
+  "set": "AI 팀빌딩 20선 표지",
+  "width": 1600,
+  "images": [
+    {
+      "card": "01",
+      "file": "cover-01.jpg",
+      "unsplash": "",
+      "query": "film clapperboard movie set"
+    },
+    {
+      "card": "02",
+      "file": "cover-02.jpg",
+      "unsplash": "",
+      "query": "music studio microphone headphones"
+    },
+    {
+      "card": "03",
+      "file": "cover-03.jpg",
+      "unsplash": "",
+      "query": "creative team brainstorming advertising"
+    },
+    {
+      "card": "04",
+      "file": "cover-04.jpg",
+      "unsplash": "",
+      "query": "colorful character sketches drawing"
+    },
+    {
+      "card": "05",
+      "file": "cover-05.jpg",
+      "unsplash": "",
+      "query": "escape room padlock puzzle"
+    },
+    {
+      "card": "06",
+      "file": "cover-06.jpg",
+      "unsplash": "",
+      "query": "detective magnifying glass clues"
+    },
+    {
+      "card": "07",
+      "file": "cover-07.jpg",
+      "unsplash": "",
+      "query": "deserted tropical island beach"
+    },
+    {
+      "card": "08",
+      "file": "cover-08.jpg",
+      "unsplash": "",
+      "query": "human hand robot hand"
+    },
+    {
+      "card": "09",
+      "file": "cover-09.jpg",
+      "unsplash": "",
+      "query": "team high five celebration office"
+    },
+    {
+      "card": "10",
+      "file": "cover-10.jpg",
+      "unsplash": "",
+      "query": "comic book drawing illustration"
+    },
+    {
+      "card": "11",
+      "file": "cover-11.jpg",
+      "unsplash": "",
+      "query": "open storybook pages"
+    },
+    {
+      "card": "12",
+      "file": "cover-12.jpg",
+      "unsplash": "",
+      "query": "team hands stacked together"
+    },
+    {
+      "card": "13",
+      "file": "cover-13.jpg",
+      "unsplash": "",
+      "query": "vintage clock time"
+    },
+    {
+      "card": "14",
+      "file": "cover-14.jpg",
+      "unsplash": "",
+      "query": "startup pitch presentation audience"
+    },
+    {
+      "card": "15",
+      "file": "cover-15.jpg",
+      "unsplash": "",
+      "query": "lightbulb idea brainstorming"
+    },
+    {
+      "card": "16",
+      "file": "cover-16.jpg",
+      "unsplash": "",
+      "query": "stormy sea lighthouse"
+    },
+    {
+      "card": "17",
+      "file": "cover-17.jpg",
+      "unsplash": "",
+      "query": "treasure map compass"
+    },
+    {
+      "card": "18",
+      "file": "cover-18.jpg",
+      "unsplash": "",
+      "query": "colorful paint art collaboration"
+    },
+    {
+      "card": "19",
+      "file": "cover-19.jpg",
+      "unsplash": "",
+      "query": "futuristic city skyline"
+    },
+    {
+      "card": "20",
+      "file": "cover-20.jpg",
+      "unsplash": "",
+      "query": "hackathon developers night"
+    }
+  ]
+}
