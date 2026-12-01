@@ -32,8 +32,11 @@
     {
       "card": "04",
       "file": "cover-04b.jpg",
-      "unsplash": "",
-      "query": "cute toy figures desk"
+      "unsplash": "Tnl_3B1dwmU",
+      "query": "cute toy figures desk",
+      "page": "https://unsplash.com/photos/Tnl_3B1dwmU",
+      "author": "Benson John",
+      "author_url": "https://unsplash.com/@morph8"
     },
     {
       "card": "05",
@@ -83,8 +86,11 @@
     {
       "card": "10",
       "file": "cover-10b.jpg",
-      "unsplash": "",
-      "query": "person drawing on tablet illustration"
+      "unsplash": "Dx1b5ucschA",
+      "query": "person drawing on tablet illustration",
+      "page": "https://unsplash.com/photos/Dx1b5ucschA",
+      "author": "Kelly Sikkema",
+      "author_url": "https://unsplash.com/@kellysikkema"
     },
     {
       "card": "11",

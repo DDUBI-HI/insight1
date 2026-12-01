@@ -7,13 +7,13 @@
 | 01 | `cover-01.jpg` | [Leuchtturm Entertainment](https://unsplash.com/@leuchtturm_entertainment) | [Unsplash](https://unsplash.com/photos/aYDIuBWzSc4) |
 | 02 | `cover-02.jpg` | [Will Francis - AI & Marketing](https://unsplash.com/@willfrancis) | [Unsplash](https://unsplash.com/photos/ZDNyhmgkZlQ) |
 | 03 | `cover-03.jpg` | [UX Indonesia](https://unsplash.com/@uxindo) | [Unsplash](https://unsplash.com/photos/w00FkE6e8zE) |
-| 04 | `cover-04.jpg` | [Teo Zac](https://unsplash.com/@teo) | [Unsplash](https://unsplash.com/photos/p_BGPEqTKE4) |
+| 04 | `cover-04b.jpg` | [Benson John](https://unsplash.com/@morph8) | [Unsplash](https://unsplash.com/photos/Tnl_3B1dwmU) |
 | 05 | `cover-05.jpg` | [Kdwk Leung](https://unsplash.com/@kdwk) | [Unsplash](https://unsplash.com/photos/3oqHaTT_j8o) |
 | 06 | `cover-06.jpg` | [Markus Winkler](https://unsplash.com/@markuswinkler) | [Unsplash](https://unsplash.com/photos/afW1hht0NSs) |
 | 07 | `cover-07.jpg` | [Simon Spring](https://unsplash.com/@springsimon) | [Unsplash](https://unsplash.com/photos/BJ-FvNGCfEY) |
 | 08 | `cover-08.jpg` | [Franck V.](https://unsplash.com/@possessedphotography) | [Unsplash](https://unsplash.com/photos/jIBMSMs4_kA) |
 | 09 | `cover-09.jpg` | [Vitaly Gariev](https://unsplash.com/@silverkblack) | [Unsplash](https://unsplash.com/photos/8N0oIGSSNcU) |
-| 10 | `cover-10.jpg` | [Erik Mclean](https://unsplash.com/@introspectivedsgn) | [Unsplash](https://unsplash.com/photos/tNO5weLNt-E) |
+| 10 | `cover-10b.jpg` | [Kelly Sikkema](https://unsplash.com/@kellysikkema) | [Unsplash](https://unsplash.com/photos/Dx1b5ucschA) |
 | 11 | `cover-11.jpg` | [Olga Tutunaru](https://unsplash.com/@otutunaru) | [Unsplash](https://unsplash.com/photos/JMATuFkXeHU) |
 | 12 | `cover-12.jpg` | [Hannah Busing](https://unsplash.com/@hannahbusing) | [Unsplash](https://unsplash.com/photos/Zyx1bK9mqmA) |
 | 13 | `cover-13.jpg` | [Immo Wegmann](https://unsplash.com/@tinkerman) | [Unsplash](https://unsplash.com/photos/wOG9fKsjG84) |
