@@ -5,122 +5,182 @@
     {
       "card": "01",
       "file": "cover-01.jpg",
-      "unsplash": "",
-      "query": "film clapperboard movie set"
+      "unsplash": "aYDIuBWzSc4",
+      "query": "film clapperboard movie set",
+      "page": "https://unsplash.com/photos/aYDIuBWzSc4",
+      "author": "Leuchtturm Entertainment",
+      "author_url": "https://unsplash.com/@leuchtturm_entertainment"
     },
     {
       "card": "02",
       "file": "cover-02.jpg",
-      "unsplash": "",
-      "query": "music studio microphone headphones"
+      "unsplash": "ZDNyhmgkZlQ",
+      "query": "music studio microphone headphones",
+      "page": "https://unsplash.com/photos/ZDNyhmgkZlQ",
+      "author": "Will Francis - AI & Marketing",
+      "author_url": "https://unsplash.com/@willfrancis"
     },
     {
       "card": "03",
       "file": "cover-03.jpg",
-      "unsplash": "",
-      "query": "creative team brainstorming advertising"
+      "unsplash": "w00FkE6e8zE",
+      "query": "creative team brainstorming advertising",
+      "page": "https://unsplash.com/photos/w00FkE6e8zE",
+      "author": "UX Indonesia",
+      "author_url": "https://unsplash.com/@uxindo"
     },
     {
       "card": "04",
       "file": "cover-04.jpg",
-      "unsplash": "",
-      "query": "colorful character sketches drawing"
+      "unsplash": "p_BGPEqTKE4",
+      "query": "colorful character sketches drawing",
+      "page": "https://unsplash.com/photos/p_BGPEqTKE4",
+      "author": "Teo Zac",
+      "author_url": "https://unsplash.com/@teo"
     },
     {
       "card": "05",
       "file": "cover-05.jpg",
-      "unsplash": "",
-      "query": "escape room padlock puzzle"
+      "unsplash": "3oqHaTT_j8o",
+      "query": "escape room padlock puzzle",
+      "page": "https://unsplash.com/photos/3oqHaTT_j8o",
+      "author": "Kdwk Leung",
+      "author_url": "https://unsplash.com/@kdwk"
     },
     {
       "card": "06",
       "file": "cover-06.jpg",
-      "unsplash": "",
-      "query": "detective magnifying glass clues"
+      "unsplash": "afW1hht0NSs",
+      "query": "detective magnifying glass clues",
+      "page": "https://unsplash.com/photos/afW1hht0NSs",
+      "author": "Markus Winkler",
+      "author_url": "https://unsplash.com/@markuswinkler"
     },
     {
       "card": "07",
       "file": "cover-07.jpg",
-      "unsplash": "",
-      "query": "deserted tropical island beach"
+      "unsplash": "BJ-FvNGCfEY",
+      "query": "deserted tropical island beach",
+      "page": "https://unsplash.com/photos/BJ-FvNGCfEY",
+      "author": "Simon Spring",
+      "author_url": "https://unsplash.com/@springsimon"
     },
     {
       "card": "08",
       "file": "cover-08.jpg",
-      "unsplash": "",
-      "query": "human hand robot hand"
+      "unsplash": "jIBMSMs4_kA",
+      "query": "human hand robot hand",
+      "page": "https://unsplash.com/photos/jIBMSMs4_kA",
+      "author": "Franck V.",
+      "author_url": "https://unsplash.com/@possessedphotography"
     },
     {
       "card": "09",
       "file": "cover-09.jpg",
-      "unsplash": "",
-      "query": "team high five celebration office"
+      "unsplash": "8N0oIGSSNcU",
+      "query": "team high five celebration office",
+      "page": "https://unsplash.com/photos/8N0oIGSSNcU",
+      "author": "Vitaly Gariev",
+      "author_url": "https://unsplash.com/@silverkblack"
     },
     {
       "card": "10",
       "file": "cover-10.jpg",
-      "unsplash": "",
-      "query": "comic book drawing illustration"
+      "unsplash": "tNO5weLNt-E",
+      "query": "comic book drawing illustration",
+      "page": "https://unsplash.com/photos/tNO5weLNt-E",
+      "author": "Erik Mclean",
+      "author_url": "https://unsplash.com/@introspectivedsgn"
     },
     {
       "card": "11",
       "file": "cover-11.jpg",
-      "unsplash": "",
-      "query": "open storybook pages"
+      "unsplash": "JMATuFkXeHU",
+      "query": "open storybook pages",
+      "page": "https://unsplash.com/photos/JMATuFkXeHU",
+      "author": "Olga Tutunaru",
+      "author_url": "https://unsplash.com/@otutunaru"
     },
     {
       "card": "12",
       "file": "cover-12.jpg",
-      "unsplash": "",
-      "query": "team hands stacked together"
+      "unsplash": "Zyx1bK9mqmA",
+      "query": "team hands stacked together",
+      "page": "https://unsplash.com/photos/Zyx1bK9mqmA",
+      "author": "Hannah Busing",
+      "author_url": "https://unsplash.com/@hannahbusing"
     },
     {
       "card": "13",
       "file": "cover-13.jpg",
-      "unsplash": "",
-      "query": "vintage clock time"
+      "unsplash": "wOG9fKsjG84",
+      "query": "vintage clock time",
+      "page": "https://unsplash.com/photos/wOG9fKsjG84",
+      "author": "Immo Wegmann",
+      "author_url": "https://unsplash.com/@tinkerman"
     },
     {
       "card": "14",
       "file": "cover-14.jpg",
-      "unsplash": "",
-      "query": "startup pitch presentation audience"
+      "unsplash": "bzdhc5b3Bxs",
+      "query": "startup pitch presentation audience",
+      "page": "https://unsplash.com/photos/bzdhc5b3Bxs",
+      "author": "Teemu Paananen",
+      "author_url": "https://unsplash.com/@xteemu"
     },
     {
       "card": "15",
       "file": "cover-15.jpg",
-      "unsplash": "",
-      "query": "lightbulb idea brainstorming"
+      "unsplash": "82TpEld0_e4",
+      "query": "lightbulb idea brainstorming",
+      "page": "https://unsplash.com/photos/82TpEld0_e4",
+      "author": "AbsolutVision",
+      "author_url": "https://unsplash.com/@codzilla_swiss"
     },
     {
       "card": "16",
       "file": "cover-16.jpg",
-      "unsplash": "",
-      "query": "stormy sea lighthouse"
+      "unsplash": "9r9g5ZjNDx4",
+      "query": "stormy sea lighthouse",
+      "page": "https://unsplash.com/photos/9r9g5ZjNDx4",
+      "author": "Daniel Gregoire",
+      "author_url": "https://unsplash.com/@danielgregoire"
     },
     {
       "card": "17",
       "file": "cover-17.jpg",
-      "unsplash": "",
-      "query": "treasure map compass"
+      "unsplash": "NXt5PrOb_7U",
+      "query": "treasure map compass",
+      "page": "https://unsplash.com/photos/NXt5PrOb_7U",
+      "author": "Aaron Burden",
+      "author_url": "https://unsplash.com/@aaronburden"
     },
     {
       "card": "18",
       "file": "cover-18.jpg",
-      "unsplash": "",
-      "query": "colorful paint art collaboration"
+      "unsplash": "OL3NXdEwfnI",
+      "query": "colorful paint art collaboration",
+      "page": "https://unsplash.com/photos/OL3NXdEwfnI",
+      "author": "Steve A Johnson",
+      "author_url": "https://unsplash.com/@steve_j"
     },
     {
       "card": "19",
       "file": "cover-19.jpg",
-      "unsplash": "",
-      "query": "futuristic city skyline"
+      "unsplash": "Nz88VqeQBXw",
+      "query": "futuristic city skyline",
+      "page": "https://unsplash.com/photos/Nz88VqeQBXw",
+      "author": "Nejc Soklič",
+      "author_url": "https://unsplash.com/@nejc_soklic"
     },
     {
       "card": "20",
       "file": "cover-20.jpg",
-      "unsplash": "",
-      "query": "hackathon developers night"
+      "unsplash": "ourQHRTE2IM",
+      "query": "hackathon developers night",
+      "page": "https://unsplash.com/photos/ourQHRTE2IM",
+      "author": "Alex Kotliarskyi",
+      "author_url": "https://unsplash.com/@frantic"
     }
   ]
 }
