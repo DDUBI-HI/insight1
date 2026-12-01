@@ -48,7 +48,7 @@ function die(msg) { console.error(`✗ ${msg}`); process.exit(1); }
 const spec = JSON.parse(await fs.readFile(specPath, "utf8"));
 
 // ── 구조 검사 ───────────────────────────────────────
-const SECTION_TYPES = ["checks", "bullets", "modules", "quotes", "images"];
+const SECTION_TYPES = ["checks", "bullets", "modules", "quotes", "images", "tiles"];
 const errors = [];
 const warns = [];
 const E = (m) => errors.push(m);
@@ -85,6 +85,7 @@ else spec.sections.forEach((s, i) => {
     s.items.forEach((m, j) => { if (!isStr(m.title)) E(`${at}.items[${j}].title 이 비어 있습니다`); });
     if (s.numbering && !["M", "01", "1"].includes(s.numbering)) E(`${at}.numbering 은 "M" | "01" | "1" 중 하나이거나 생략합니다`);
   }
+  if (s.type === "tiles" && n > 4) W(`${at}: 결과물 칸은 4개 이하가 적당합니다 (지금 ${n}개)`);
   if (s.type === "quotes") s.items.forEach((q, j) => { if (!isStr(q.quote)) E(`${at}.items[${j}].quote 가 비어 있습니다`); });
 });
 walkStrings(spec, (s, at) => {
@@ -151,6 +152,12 @@ async function section(s) {
     const cols = s.columns || Math.min(4, s.items.length);
     body = `<div class="pp-quotes" style="--cols:${cols}">${s.items.map((q) =>
       `<div class="pp-quote">${QMARK}<div class="qt">${emph(q.quote)}</div>${img(q.image, "", `${s.title} ${s.items.indexOf(q) + 1}`)}${isStr(q.caption) ? `<div class="cap">${plain(q.caption)}</div>` : ""}</div>`).join("")}</div>`;
+  } else if (s.type === "tiles") {
+    const cols = s.columns || Math.min(4, s.items.length);
+    body = `<div class="pp-tiles" style="--cols:${cols}">${s.items.map((t, i) => {
+      const it = typeof t === "string" ? { label: t } : t;
+      return `<div class="pp-tile"><div class="no">${String(i + 1).padStart(2, "0")}</div><div class="lb" data-line="tile">${plain(it.label)}</div>${isStr(it.desc) ? `<div class="ds">${plain(it.desc)}</div>` : ""}</div>`;
+    }).join("")}</div>`;
   } else if (s.type === "images") {
     const cols = s.columns || Math.min(3, s.items.length);
     const ratio = s.ratio || "3 / 4";
@@ -224,7 +231,7 @@ try {
     return out;
   });
 
-  const KIND = { title: "과정명", check: "체크 항목", bullet: "점 목록", "module-title": "모듈 제목", "module-desc": "모듈 설명", pill: "정보칸" };
+  const KIND = { title: "과정명", check: "체크 항목", bullet: "점 목록", "module-title": "모듈 제목", "module-desc": "모듈 설명", pill: "정보칸", tile: "결과물 칸" };
   for (const w of report.wraps) W(`[${KIND[w.kind] || w.kind}] ${w.n}줄로 꺾입니다 → 줄이거나 나누세요: "${w.text}"`);
   if (report.titleLines === 2 && !spec.title.includes("\n")) W("과정명이 2줄로 꺾였습니다 — 의미 단위로 끊으려면 title 에 \\n 을 넣으세요");
   if (report.overflow.length) W(`페이지 폭을 넘는 요소가 있습니다: ${[...new Set(report.overflow)].slice(0, 5).join(", ")}`);

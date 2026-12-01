@@ -15,6 +15,7 @@
  *     .pp-modules    회색 상자 + 제목/설명 행, 행 사이 구분선 (교육 내용 · 프로그램 구성)
  *     .pp-quotes     후기 인용 + 사진 + 캡션 (참고자료)
  *     .pp-images     이미지 격자 (진단지 · 워크시트 샘플)
+ *     .pp-tiles      결과물 칸 (번호 + 이름, 이미지 없이)
  */
 
 @font-face {
@@ -156,6 +157,16 @@ body {
 .pp-modules .mt .code { margin-right: 8px; }
 .pp-modules .mt .code.dot { margin-right: 5px; }
 .pp-modules .md { font-size: 16px; line-height: 22px; font-weight: 400; color: var(--pp-body); }
+
+/* 결과물 칸 (번호 + 이름, 가로 한 줄) */
+.pp-tiles {
+  display: grid; grid-template-columns: repeat(var(--cols, 3), 1fr); gap: 12px;
+  margin: 18px calc(var(--pp-box-side) - var(--pp-side)) 0;
+}
+.pp-tile { background: var(--pp-box); border-radius: 16px; padding: 16px 20px 18px; }
+.pp-tile .no { font-size: 13px; line-height: 16px; font-weight: 700; color: var(--pp-check); }
+.pp-tile .lb { margin-top: 6px; font-size: 17px; line-height: 22px; font-weight: 700; color: var(--pp-ink); }
+.pp-tile .ds { margin-top: 4px; font-size: 13px; line-height: 18px; color: var(--pp-body); }
 
 /* 후기 인용 */
 .pp-quotes {

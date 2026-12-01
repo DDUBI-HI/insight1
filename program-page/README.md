@@ -55,4 +55,6 @@ Playwright 가 필요하다. 클라우드 세션에는 설치돼 있고, 로컬�
 | `quotes` | 후기 인용 + 사진 + 캡션 | `items: [{ "quote", "image", "caption" }]`, `columns` (기본 항목 수, 최대 4). `**강조**` 는 주황 |
 | `images` | 이미지 격자 | `items: [{ "image", "caption"?, "sample"?, "fit"? }]`, `columns` (기본 3), `ratio` (기본 `"3 / 4"`). `sample: true` 면 SAMPLE 도장, `fit: "cover"` 면 꽉 채워 자름 |
 
+| `tiles` | 번호 붙은 결과물 칸 (이미지 없이) | `items: ["시나리오", …]` 또는 `[{ "label", "desc"? }]`, `columns` (기본 항목 수, 최대 4) |
+
 모든 섹션은 `en`(영문 라벨)과 `title`(한글 제목)을 가진다. 이미지 경로는 `page.json` 기준 상대 경로.
