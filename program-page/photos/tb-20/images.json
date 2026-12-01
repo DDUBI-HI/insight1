@@ -31,12 +31,9 @@
     },
     {
       "card": "04",
-      "file": "cover-04.jpg",
-      "unsplash": "p_BGPEqTKE4",
-      "query": "colorful character sketches drawing",
-      "page": "https://unsplash.com/photos/p_BGPEqTKE4",
-      "author": "Teo Zac",
-      "author_url": "https://unsplash.com/@teo"
+      "file": "cover-04b.jpg",
+      "unsplash": "",
+      "query": "cute toy figures desk"
     },
     {
       "card": "05",
@@ -85,12 +82,9 @@
     },
     {
       "card": "10",
-      "file": "cover-10.jpg",
-      "unsplash": "tNO5weLNt-E",
-      "query": "comic book drawing illustration",
-      "page": "https://unsplash.com/photos/tNO5weLNt-E",
-      "author": "Erik Mclean",
-      "author_url": "https://unsplash.com/@introspectivedsgn"
+      "file": "cover-10b.jpg",
+      "unsplash": "",
+      "query": "person drawing on tablet illustration"
     },
     {
       "card": "11",
