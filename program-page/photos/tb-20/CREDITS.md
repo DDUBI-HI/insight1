@@ -7,7 +7,7 @@
 | 01 | `cover-01.jpg` | [Leuchtturm Entertainment](https://unsplash.com/@leuchtturm_entertainment) | [Unsplash](https://unsplash.com/photos/aYDIuBWzSc4) |
 | 02 | `cover-02.jpg` | [Will Francis - AI & Marketing](https://unsplash.com/@willfrancis) | [Unsplash](https://unsplash.com/photos/ZDNyhmgkZlQ) |
 | 03 | `cover-03.jpg` | [UX Indonesia](https://unsplash.com/@uxindo) | [Unsplash](https://unsplash.com/photos/w00FkE6e8zE) |
-| 04 | `cover-04b.jpg` | [Benson John](https://unsplash.com/@morph8) | [Unsplash](https://unsplash.com/photos/Tnl_3B1dwmU) |
+| 04 | `cover-04c.jpg` | [Elena Mozhvilo](https://unsplash.com/@miracleday) | [Unsplash](https://unsplash.com/photos/eJCxHeAk76k) |
 | 05 | `cover-05.jpg` | [Kdwk Leung](https://unsplash.com/@kdwk) | [Unsplash](https://unsplash.com/photos/3oqHaTT_j8o) |
 | 06 | `cover-06.jpg` | [Markus Winkler](https://unsplash.com/@markuswinkler) | [Unsplash](https://unsplash.com/photos/afW1hht0NSs) |
 | 07 | `cover-07.jpg` | [Simon Spring](https://unsplash.com/@springsimon) | [Unsplash](https://unsplash.com/photos/BJ-FvNGCfEY) |

@@ -32,8 +32,11 @@
     {
       "card": "04",
       "file": "cover-04c.jpg",
-      "unsplash": "",
-      "query": "colored pencils sketchbook drawing"
+      "unsplash": "eJCxHeAk76k",
+      "query": "colored pencils sketchbook drawing",
+      "page": "https://unsplash.com/photos/eJCxHeAk76k",
+      "author": "Elena Mozhvilo",
+      "author_url": "https://unsplash.com/@miracleday"
     },
     {
       "card": "05",
