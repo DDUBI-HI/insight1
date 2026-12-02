@@ -1,0 +1,53 @@
+{
+  "width": 1600,
+  "images": [
+    {
+      "file": "cover.jpg",
+      "card": "01-cover",
+      "query": "executive boardroom meeting business leaders table",
+      "unsplash": "3tCLyPBSQ5k",
+      "page": "https://unsplash.com/photos/business-meeting-with-people-around-a-conference-table-3tCLyPBSQ5k"
+    },
+    {
+      "file": "intro.jpg",
+      "card": "02-intro",
+      "query": "senior executive standing modern office",
+      "unsplash": "0II7Uajp4A8",
+      "page": "https://unsplash.com/photos/a-man-in-a-suit-with-arms-crossed-stands-confidently-0II7Uajp4A8"
+    },
+    {
+      "file": "decision.jpg",
+      "card": "05-reason1-decision",
+      "query": "executive signing document decision desk",
+      "unsplash": ""
+    },
+    {
+      "file": "example.jpg",
+      "card": "06-reason2-example",
+      "query": "business leader using laptop office meeting room",
+      "unsplash": "6PndD8S9XMw",
+      "page": "https://unsplash.com/photos/man-working-on-laptop-in-modern-office-meeting-room-6PndD8S9XMw"
+    },
+    {
+      "file": "strategy.jpg",
+      "card": "07-reason3-strategy",
+      "query": "team strategy planning whiteboard discussion",
+      "unsplash": "rgKX4o2xSqI",
+      "page": "https://unsplash.com/photos/team-collaborating-around-a-whiteboard-during-a-meeting-rgKX4o2xSqI"
+    },
+    {
+      "file": "faq.jpg",
+      "card": "11-faq",
+      "query": "two colleagues discussing work at a table office",
+      "unsplash": "XJ0afa1D6ZU",
+      "page": "https://unsplash.com/photos/two-colleagues-discussing-work-at-a-table-XJ0afa1D6ZU"
+    },
+    {
+      "file": "closing.jpg",
+      "card": "13-closing",
+      "query": "modern corporate building sky looking up",
+      "unsplash": "_037_Sfz4Co",
+      "page": "https://unsplash.com/photos/a-very-tall-building-with-a-sky-view-looking-up-_037_Sfz4Co"
+    }
+  ]
+}
