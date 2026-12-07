@@ -1,0 +1,60 @@
+{
+  "set": "JJ Creative 팀빌딩 9개 표지",
+  "width": 1600,
+  "images": [
+    {
+      "card": "01 Kim's Back",
+      "file": "cover-01.jpg",
+      "unsplash": "",
+      "query": "factory engineer hard hat teamwork"
+    },
+    {
+      "card": "02 Team Challenge",
+      "file": "cover-02.jpg",
+      "unsplash": "",
+      "query": "team brainstorming sticky notes wall"
+    },
+    {
+      "card": "03 실무활용 웹앱 제작",
+      "file": "cover-03.jpg",
+      "unsplash": "",
+      "query": "team laptops coding workshop"
+    },
+    {
+      "card": "04 방탈출 Mission Impossible",
+      "file": "cover-04.jpg",
+      "unsplash": "",
+      "query": "vault door combination lock"
+    },
+    {
+      "card": "05 서바이벌 레이싱",
+      "file": "cover-05.jpg",
+      "unsplash": "",
+      "query": "toy race cars on track"
+    },
+    {
+      "card": "06 투자의 귀재들",
+      "file": "cover-06.jpg",
+      "unsplash": "",
+      "query": "stock market chart screen"
+    },
+    {
+      "card": "07 Dream Island",
+      "file": "cover-07.jpg",
+      "unsplash": "",
+      "query": "sailing ship on open ocean"
+    },
+    {
+      "card": "08 Build a Bridge",
+      "file": "cover-08.jpg",
+      "unsplash": "",
+      "query": "suspension bridge at sunset"
+    },
+    {
+      "card": "09 Golden Hand Casting",
+      "file": "cover-09.jpg",
+      "unsplash": "",
+      "query": "hands shaping clay sculpture"
+    }
+  ]
+}
