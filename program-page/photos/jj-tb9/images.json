@@ -40,12 +40,9 @@
     },
     {
       "card": "05 서바이벌 레이싱",
-      "file": "cover-05.jpg",
-      "unsplash": "e5T20TX_Ovs",
-      "query": "toy race cars on track",
-      "page": "https://unsplash.com/photos/e5T20TX_Ovs",
-      "author": "Karson Chan",
-      "author_url": "https://unsplash.com/@kambie221"
+      "file": "cover-05b.jpg",
+      "unsplash": "",
+      "query": "go kart racing track"
     },
     {
       "card": "06 투자의 귀재들",
