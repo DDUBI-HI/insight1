@@ -5,56 +5,83 @@
     {
       "card": "01 Kim's Back",
       "file": "cover-01.jpg",
-      "unsplash": "",
-      "query": "factory engineer hard hat teamwork"
+      "unsplash": "Bjf4JvPs3B4",
+      "query": "factory engineer hard hat teamwork",
+      "page": "https://unsplash.com/photos/Bjf4JvPs3B4",
+      "author": "Fiqih Alfarish",
+      "author_url": "https://unsplash.com/@fiqihalfarish"
     },
     {
       "card": "02 Team Challenge",
       "file": "cover-02.jpg",
-      "unsplash": "",
-      "query": "team brainstorming sticky notes wall"
+      "unsplash": "ETRPjvb0KM0",
+      "query": "team brainstorming sticky notes wall",
+      "page": "https://unsplash.com/photos/ETRPjvb0KM0",
+      "author": "Patrick Perkins",
+      "author_url": "https://unsplash.com/@patrickperkins"
     },
     {
       "card": "03 실무활용 웹앱 제작",
       "file": "cover-03.jpg",
-      "unsplash": "",
-      "query": "team laptops coding workshop"
+      "unsplash": "RIk-i9rXPao",
+      "query": "team laptops coding workshop",
+      "page": "https://unsplash.com/photos/RIk-i9rXPao",
+      "author": "Shamin Haky",
+      "author_url": "https://unsplash.com/@haky"
     },
     {
       "card": "04 방탈출 Mission Impossible",
       "file": "cover-04.jpg",
-      "unsplash": "",
-      "query": "vault door combination lock"
+      "unsplash": "lwoqEPMUOzo",
+      "query": "vault door combination lock",
+      "page": "https://unsplash.com/photos/lwoqEPMUOzo",
+      "author": "Chelaxy Designs",
+      "author_url": "https://unsplash.com/@chelaxydp"
     },
     {
       "card": "05 서바이벌 레이싱",
       "file": "cover-05.jpg",
-      "unsplash": "",
-      "query": "toy race cars on track"
+      "unsplash": "e5T20TX_Ovs",
+      "query": "toy race cars on track",
+      "page": "https://unsplash.com/photos/e5T20TX_Ovs",
+      "author": "Karson Chan",
+      "author_url": "https://unsplash.com/@kambie221"
     },
     {
       "card": "06 투자의 귀재들",
       "file": "cover-06.jpg",
-      "unsplash": "",
-      "query": "stock market chart screen"
+      "unsplash": "x07ELaNFt34",
+      "query": "stock market chart screen",
+      "page": "https://unsplash.com/photos/x07ELaNFt34",
+      "author": "Anne Nygård",
+      "author_url": "https://unsplash.com/@polarmermaid"
     },
     {
       "card": "07 Dream Island",
       "file": "cover-07.jpg",
-      "unsplash": "",
-      "query": "sailing ship on open ocean"
+      "unsplash": "A0wvBW-Hjbs",
+      "query": "sailing ship on open ocean",
+      "page": "https://unsplash.com/photos/A0wvBW-Hjbs",
+      "author": "Jeremy Bishop",
+      "author_url": "https://unsplash.com/@jeremybishop"
     },
     {
       "card": "08 Build a Bridge",
       "file": "cover-08.jpg",
-      "unsplash": "",
-      "query": "suspension bridge at sunset"
+      "unsplash": "uXhaHtQuLr0",
+      "query": "suspension bridge at sunset",
+      "page": "https://unsplash.com/photos/uXhaHtQuLr0",
+      "author": "Jarred Kyle",
+      "author_url": "https://unsplash.com/@jarredkyle"
     },
     {
       "card": "09 Golden Hand Casting",
       "file": "cover-09.jpg",
-      "unsplash": "",
-      "query": "hands shaping clay sculpture"
+      "unsplash": "Tq4YjCa2BSc",
+      "query": "hands shaping clay sculpture",
+      "page": "https://unsplash.com/photos/Tq4YjCa2BSc",
+      "author": "Alex Jones",
+      "author_url": "https://unsplash.com/@alexjones"
     }
   ]
 }
