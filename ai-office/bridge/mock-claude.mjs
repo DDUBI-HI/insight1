@@ -31,6 +31,7 @@ const RESULTS = {
     match: { project: 'mbo_ai_coaching_generic', reason: '성과 피드백·코칭 니즈가 MBO 범용본과 맞습니다', confidence: 0.82 },
   }, null, 2) + '\n```',
   'inquiry.queue': () => '할 일 없음',
+  'chief.diagnose': () => '```json\n' + JSON.stringify({ cause: '(데모) 일시적인 문제로 보입니다.', steps: ['잠시 뒤 다시 요청하세요'], retry: true, owner: 'ai' }) + '\n```',
   'proposal.draft': () => '맞춤본 수정을 마쳤습니다. 표지·기획 배경·커리큘럼 3개 페이지를 고쳤습니다.\nCHANGES: 표지 대상 \'팀장 20명\' 반영 / 기획 배경에 성과 피드백 니즈 반영 / 커리큘럼 1on1 모듈 강조',
   'proposal.generic': () => '범용본을 만들었습니다. verify_deck PASS.',
   'instructor.intake': () => '```json\n' + JSON.stringify({

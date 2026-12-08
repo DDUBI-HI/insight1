@@ -83,7 +83,7 @@
     return box;
   }
   function approvalCard(a) {
-    const k = KIND[a.kind] || { ok: "승인", no: "반려" };
+    const k = a.kind === "chief.diagnosis" ? { ok: a.data?.retry ? "다시 요청" : "확인", no: "닫기" } : (KIND[a.kind] || { ok: "승인", no: "반려" });
     const note = el("textarea", { class: "note", placeholder: k.revise ? "수정할 점을 적고 '수정 요청 보내기'를 누르세요" : "의견(선택)" });
     const buttons = el("div", { class: "row" });
     const go = async (decision) => {
@@ -188,6 +188,7 @@
       const kids = [];
       if (j.outputs?.length) kids.push(el("p", { class: "meta", text: "결과 파일" }), fileList(j.outputs, (i) => ({ jobId: j.id, index: i })));
       if (j.status === "queued" || j.status === "running") kids.push(el("button", { class: "btn bad", type: "button", text: "작업 취소", onclick: async () => { try { await api("POST", `/api/jobs/${id}/cancel`); flash("취소를 요청했습니다"); S.jobSig = ""; loadJobs(); } catch (e) { flash(e.message, true); } } }));
+      if ((j.status === "failed" || j.status === "canceled") && j.type !== "chief.diagnose") kids.push(el("button", { class: "btn soft", type: "button", text: "비서실장에게 원인 묻기", onclick: async () => { try { await api("POST", "/api/jobs", { type: "chief.diagnose", params: { jobId: id } }); flash("비서실장에게 물었습니다 — 잠시 뒤 승인함에 진단이 올라옵니다"); S.jobSig = ""; loadJobs(); } catch (e) { flash(e.message, true); } } }));
       if (j.status === "failed" || j.status === "canceled") kids.push(el("button", { class: "btn", type: "button", text: "다시 요청", onclick: async () => { try { const n = await api("POST", `/api/jobs/${id}/retry`); flash(`다시 접수했습니다 — ${n.title}`); S.jobSig = ""; loadJobs(); } catch (e) { flash(e.message, true); } } }));
       kids.push(el("pre", { class: "detail", text: (j.log || []).map((l) => `${when(l.at)}  ${l.line}`).join("\n") || "기록 없음" }));
       box.replaceChildren(...kids);

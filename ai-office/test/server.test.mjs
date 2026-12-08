@@ -154,6 +154,25 @@ test('비서실장: 일을 나누지 못하면 질문을 승인함에 올리고,
   assert.equal(d2.status, 'done');
 });
 
+test('비서실장 진단: 실패한 작업의 원인을 승인함에 올리고, [다시 요청]으로 같은 작업을 다시 시작', async () => {
+  process.env.AI_OFFICE_MOCK_MS = '400';
+  const a = await call('POST', '/api/jobs', { type: 'trend.research', params: {} });
+  const b = await call('POST', '/api/jobs', { type: 'trend.research', params: { focus: '진단 시험' } });
+  await call('POST', `/api/jobs/${b.json.id}/cancel`);
+  process.env.AI_OFFICE_MOCK_MS = '5';
+  await jobDone(a.json.id);
+  const bad = await call('POST', '/api/jobs', { type: 'chief.diagnose', params: { jobId: a.json.id } });
+  assert.equal(bad.status, 400, '성공한 작업은 진단하지 않는다');
+  const d = await call('POST', '/api/jobs', { type: 'chief.diagnose', params: { jobId: b.json.id } });
+  assert.equal((await jobDone(d.json.id)).status, 'done');
+  const ap = await approvalOf('chief.diagnosis');
+  assert.match(ap.detail, /원인:/);
+  const r = await call('POST', `/api/approvals/${ap.id}`, { decision: 'approve' });
+  assert.match(r.json.outcome, /다시 요청/);
+  const list = (await call('GET', '/api/jobs?limit=200')).json;
+  assert.ok(list.some((x) => x.type === 'trend.research' && x.source === 'approval' && x.title.includes('진단 시험')));
+});
+
 test('3D 화면 스냅샷: 직원 7명, CONTRACT 형식', async () => {
   const r = await call('GET', '/api/office');
   assert.equal(r.json.version, 1);
