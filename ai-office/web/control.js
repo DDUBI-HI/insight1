@@ -4,7 +4,9 @@
 
 (() => {
   const $ = (id) => document.getElementById(id);
-  const S = { token: null, types: [], apSig: "", jobSig: "", open: new Set(), status: null };
+  const S = { token: null, csrf: null, me: null, types: [], apSig: "", jobSig: "", open: new Set(), status: null };
+  // 사무실 PC 는 토큰, 공유 주소로 로그인한 사람은 쿠키 + 확인값(CSRF)
+  const authHeaders = () => (S.token ? { "x-office-token": S.token } : S.csrf ? { "x-office-csrf": S.csrf } : {});
   const TAB_KEY = "aiOffice.tab";
 
   function el(tag, attrs = {}, ...kids) {
@@ -30,10 +32,11 @@
   async function api(method, path, body) {
     const res = await fetch(path, {
       method, cache: "no-store",
-      headers: { "x-office-token": S.token || "", ...(body ? { "content-type": "application/json" } : {}) },
+      headers: { ...authHeaders(), ...(body ? { "content-type": "application/json" } : {}) },
       body: body ? JSON.stringify(body) : undefined,
     });
     const data = await res.json().catch(() => ({}));
+    if (res.status === 401 && !S.token) { location.replace("login.html?next=/control.html"); throw new Error("로그인이 필요합니다"); }
     if (!res.ok) throw new Error(data.error || `오류 ${res.status}`);
     return data;
   }
@@ -44,6 +47,7 @@
     for (const s of document.querySelectorAll(".tab")) s.hidden = s.id !== "tab-" + name;
     try { localStorage.setItem(TAB_KEY, name); } catch { /* 저장 못 해도 됨 */ }
     if (name === "status") loadStatus();
+    if (name === "people") loadUsers();
   }
   for (const b of document.querySelectorAll(".tabs button")) b.addEventListener("click", () => showTab(b.dataset.tab));
 
@@ -77,7 +81,7 @@
     for (const i of idx) {
       const img = el("img", { alt: "미리보기", loading: "lazy" });
       box.append(img);
-      fetch(`/api/preview?approvalId=${encodeURIComponent(a.id)}&index=${i}`, { headers: { "x-office-token": S.token || "" } })
+      fetch(`/api/preview?approvalId=${encodeURIComponent(a.id)}&index=${i}`, { headers: authHeaders() })
         .then((r) => (r.ok ? r.blob() : null)).then((b) => { if (b) img.src = URL.createObjectURL(b); else img.remove(); }).catch(() => img.remove());
     }
     return box;
@@ -118,7 +122,7 @@
     const past = (await api("GET", "/api/approvals?all=1")).filter((a) => a.status !== "pending").slice(0, 30);
     $("approvals-past").replaceChildren(...past.map((a) => el("li", { class: "card" },
       el("h3", { text: `${{ approved: "✔ 승인", rejected: "✖ 반려", revised: "✎ 수정 요청" }[a.status] || a.status} · ${a.title}` }),
-      el("p", { class: "meta", text: `${when(a.decidedAt)} — ${a.outcome || ""}${a.note ? ` / 의견: ${a.note}` : ""}` }))));
+      el("p", { class: "meta", text: `${when(a.decidedAt)}${a.decidedBy ? ` · ${a.decidedBy}` : ""} — ${a.outcome || ""}${a.note ? ` / 의견: ${a.note}` : ""}` }))));
   }
 
   // ---------- 업무 요청 ----------
@@ -177,7 +181,7 @@
     const body = el("div", { class: "jobbody" }, el("p", { class: "meta", text: "불러오는 중…" }));
     const det = el("details", { ontoggle: () => { if (det.open) { S.open.add(j.id); fillJob(j.id, body); } else S.open.delete(j.id); } },
       el("summary", {}, el("span", { class: `st ${j.status}`, text: ST[j.status] || j.status }), el("span", { class: "title", text: j.title }),
-        el("span", { class: "meta", text: `${j.teamLabel} · ${j.workerName} · ${when(j.createdAt)} · ${j.source === "n8n" ? "n8n 요청" : j.source === "approval" ? "승인 후" : j.source === "chain" ? "이어서" : j.source === "schedule" ? "예약" : "패널"}` })),
+        el("span", { class: "meta", text: `${j.teamLabel} · ${j.workerName} · ${when(j.createdAt)}${j.by ? ` · 요청 ${j.by}` : ""} · ${j.source === "n8n" ? "n8n 요청" : j.source === "approval" ? "승인 후" : j.source === "chain" ? "이어서" : j.source === "schedule" ? "예약" : "패널"}` })),
       el("p", { text: j.error ? `⚠ ${j.error}` : j.summary || "" }), body);
     if (S.open.has(j.id)) { det.open = true; fillJob(j.id, body); }
     return el("li", {}, det);
@@ -220,7 +224,7 @@
         ["카드뉴스 에이전트 (insight1 복사본)", s.agents.cardnews.ok ? ["ok", `사용 가능 · ${s.agents.cardnews.msg}`] : [s.demo ? "warn" : "bad", s.agents.cardnews.msg]],
         ["n8n (이 PC → n8n)", s.n8n.reachable ? ["ok", `연결됨 · ${s.n8n.baseUrl}`] : ["bad", `응답 없음 · ${s.n8n.baseUrl}`]],
         ["n8n → AI 사무실 접속", s.n8n.lastRequestFromDocker ? ["ok", `확인됨 · 마지막 ${when(s.n8n.lastRequestFromDocker)}`] : ["warn", "미확인 — n8n 에서 아직 요청이 온 적 없습니다(연결테스트 스크립트로 확인)"]],
-        ["밖에서 보기 (Tailscale)", s.remote?.enabled ? (s.remote.listening ? ["ok", `켜짐(보기 전용) · ${s.remote.url}`] : ["bad", `설정됐지만 열리지 않음 — Tailscale 이 켜져 있는지 확인 · ${s.remote.bind}`]) : ["warn", "꺼짐 — REMOTE-VIEW.bat 으로 켤 수 있음"]],
+        ["사무실 공유 (로그인)", s.share?.enabled ? (s.share.listening.every((x) => x.ok) ? ["ok", `켜짐 · 계정 ${s.share.users}개 · ${s.share.urls.join("  ")}`] : ["bad", `일부 주소가 열리지 않음 — 와이파이·Tailscale 연결 확인 · ${s.share.listening.filter((x) => !x.ok).map((x) => x.bind).join(", ")}`]) : ["warn", "꺼짐 — 이 PC 에서만 사용 (SHARE-OFFICE.bat 으로 켤 수 있음)"]],
         ["작업 완료 알림 (n8n 웹훅)", s.webhooks.events ? ["ok", "설정됨(발송 결과는 n8n 실행 기록에서 확인)"] : ["warn", "미설정 — 패널에서만 확인"]],
         ["인스타그램 게시", s.instagram.enabled ? ["warn", "n8n 흐름으로 넘김(실제 게시는 n8n 에서 확인)"] : ["warn", "미연동 — 승인 후 압축 파일로 직접 게시"]],
         ["고객사 메일 발송", ["ok", "자동 발송 없음(항상 사람이 직접 보냄)"]],
@@ -233,26 +237,72 @@
       ];
       $("status-rows").replaceChildren(...rows.map(([k, [kind, v]]) => el("tr", {}, el("th", { text: k }), stateCell(kind, v))));
       const folders = [["inquiry", "교육문의"], ["review", "제안서 검토대기"], ["approved", "제안서 검토완료"], ["instructors", "강사관리"], ["instructorInbox", "신규 강사 프로필 넣는 곳"], ["trends", "트렌드"], ["cardnews", "카드뉴스"], ["reports", "보고서"], ["backups", "백업"]];
+      if (s.share?.enabled) $("share-urls").textContent = `접속 주소(로그인 필요): ${s.share.urls.join("   ")}${s.share.names?.length ? `   · Tailscale 이름: ${s.share.names.map((n) => `http://${n}:${location.port || 8765}/`).join("  ")}` : ""}`;
+      if (!S.me?.local) { $("folders").replaceChildren(el("p", { class: "meta", text: "폴더 열기는 사무실 PC 에서만 됩니다." })); return; }
       $("folders").replaceChildren(...folders.map(([key, label]) => el("button", { class: "btn ghost", type: "button", text: `📂 ${label}`, onclick: () => openFile({ folder: key }) })));
     } catch (e) { flash(e.message, true); }
   }
+
+  // ---------- 사람 관리(관리자) ----------
+  const ROLE = { admin: "관리자", member: "담당자", viewer: "보기 전용" };
+  async function loadUsers() {
+    try {
+      const list = await api("GET", "/api/users");
+      $("users").replaceChildren(...(list.length ? list.map((u) => {
+        const role = el("select", { "aria-label": `${u.name} 역할` }, ...Object.entries(ROLE).map(([v, t]) => el("option", { value: v, selected: v === u.role, text: t })));
+        role.addEventListener("change", async () => { try { await api("POST", `/api/users/${u.id}`, { role: role.value }); flash(`${u.name}: ${ROLE[role.value]}`); } catch (e) { flash(e.message, true); } });
+        const act = (text, cls, fn) => el("button", { class: `btn ${cls}`, type: "button", text, onclick: fn });
+        return el("li", {}, el("div", { class: "user-row" },
+          el("span", { class: "name", text: `${u.name}${u.disabled ? " (꺼짐)" : ""}` }), el("span", { class: "meta", text: `아이디 ${u.login} · 마지막 로그인 ${u.lastLoginAt ? when(u.lastLoginAt) : "없음"}` }), role,
+          act("비밀번호 재설정", "ghost", async () => { try { const r = await api("POST", `/api/users/${u.id}/reset`); showPw(r); } catch (e) { flash(e.message, true); } }),
+          act(u.disabled ? "다시 켜기" : "끄기", "ghost", async () => { try { await api("POST", `/api/users/${u.id}`, { disabled: !u.disabled }); loadUsers(); } catch (e) { flash(e.message, true); } }),
+          act("삭제", "bad", async () => { if (!confirm(`${u.name} 계정을 지울까요?`)) return; try { await api("POST", `/api/users/${u.id}/delete`); loadUsers(); } catch (e) { flash(e.message, true); } })));
+      }) : [el("li", { class: "empty", text: "아직 계정이 없습니다" })]));
+    } catch (e) { flash(e.message, true); }
+  }
+  function showPw(r) {
+    const box = $("new-pw");
+    box.textContent = `${r.user.name} (아이디 ${r.user.login})\n임시 비밀번호: ${r.password}\n\n지금 한 번만 보입니다. 본인에게 전하고, 첫 로그인 뒤 '내 계정'에서 바꾸게 하세요.`;
+    box.hidden = false;
+  }
+  $("user-form").addEventListener("submit", async (ev) => {
+    ev.preventDefault();
+    const f = ev.currentTarget;
+    try { const r = await api("POST", "/api/users", { name: f.elements.name.value, login: f.elements.login.value, role: f.elements.role.value }); showPw(r); f.reset(); loadUsers(); }
+    catch (e) { flash(e.message, true); }
+  });
+  $("pw-form").addEventListener("submit", async (ev) => {
+    ev.preventDefault();
+    const f = ev.currentTarget;
+    try { await api("POST", "/api/me/password", { current: f.elements.current.value, next: f.elements.next.value }); f.reset(); flash("비밀번호를 바꿨습니다"); }
+    catch (e) { flash(e.message, true); }
+  });
+  $("logout").addEventListener("click", async () => { try { await api("POST", "/api/logout"); } catch { /* 이미 끝남 */ } location.replace("login.html?next=/control.html"); });
 
   // ---------- 시작 ----------
   async function start() {
     try {
       const r = await fetch("/api/session", { cache: "no-store" });
-      if (!r.ok) throw new Error((await r.json().catch(() => ({}))).error || "토큰을 받지 못했습니다");
-      S.token = (await r.json()).token;
-    } catch (e) {
-      flash(`${e.message} — 이 PC 에서 http://127.0.0.1:8765/control.html 로 열어 주세요`, true);
-      return;
-    }
+      if (r.ok) S.token = (await r.json()).token;
+    } catch { /* 공유 주소에서는 토큰을 주지 않는다 → 로그인 */ }
+    try {
+      const r = await fetch("/api/me", { cache: "no-store" });
+      if (r.status === 401) { location.replace("login.html?next=/control.html"); return; }
+      if (!r.ok) throw new Error("서버에 연결하지 못했습니다");
+      S.me = await r.json(); S.csrf = S.me.csrf;
+    } catch (e) { flash(`${e.message} — AI 사무실이 켜져 있는지 확인하세요`, true); return; }
+    $("me-chip").textContent = `${S.me.name} · ${S.me.roleLabel || S.me.role}`;
+    $("logout").hidden = !!S.me.local;
+    $("people-tab").hidden = S.me.role !== "admin";
+    $("account-tab").hidden = !!S.me.local;
+    if (S.me.mustChange) flash("처음 로그인했습니다 — '내 계정' 탭에서 비밀번호를 바꿔 주세요", true);
     try { S.types = await api("GET", "/api/job-types"); } catch (e) { flash(e.message, true); }
     await loadStatus();
     renderForms();
     let tab = "approvals";
     try { tab = localStorage.getItem(TAB_KEY) || tab; } catch { /* 기본값 */ }
-    showTab(["approvals", "request", "jobs", "status"].includes(tab) ? tab : "approvals");
+    const tabs = ["approvals", "request", "jobs", "status", ...(S.me.role === "admin" ? ["people"] : []), ...(!S.me.local ? ["account"] : [])];
+    showTab(tabs.includes(tab) ? tab : "approvals");
     const tick = async () => { if (document.hidden) return; try { await Promise.all([loadApprovals(), loadJobs()]); } catch (e) { flash(e.message, true); } };
     await tick();
     setInterval(tick, 4000);

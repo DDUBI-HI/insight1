@@ -34,7 +34,7 @@ pre.detail { white-space: pre-wrap; word-break: break-word; background: #f7f8fb;
 .btn.link { background: none; color: var(--point); padding: 4px 6px; text-decoration: underline; }
 .form { display: grid; gap: 8px; }
 .form label { font-weight: 700; font-size: 14px; }
-.form input[type=text], .form input[type=number], .form textarea { width: 100%; padding: 9px 10px; border: 1px solid var(--line); border-radius: 8px; font: inherit; background: #fff; }
+.form input[type=text], .form input[type=number], .form input[type=password], .form textarea { width: 100%; padding: 9px 10px; border: 1px solid var(--line); border-radius: 8px; font: inherit; background: #fff; }
 .form .check { display: flex; gap: 8px; align-items: center; font-weight: 400; }
 .form small { color: var(--muted); }
 .team { margin-top: 18px; }
@@ -63,3 +63,13 @@ textarea.note { width: 100%; min-height: 54px; padding: 8px; border: 1px solid v
 
 /* hidden 속성이 .chip 등의 display 규칙에 덮이지 않게 */
 [hidden] { display: none !important; }
+
+/* 로그인·사람 관리 */
+.login-page { display: grid; place-items: center; min-height: 100vh; }
+.login-box { width: min(420px, calc(100vw - 32px)); background: var(--card); border: 1px solid var(--line); border-radius: 12px; padding: 24px; }
+.login-box h1 { font-size: 20px; margin: 0 0 6px; color: var(--brand); }
+.form.grid3 { grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); align-items: end; }
+.form label { display: grid; gap: 4px; }
+.form select { padding: 9px 10px; border: 1px solid var(--line); border-radius: 8px; font: inherit; background: #fff; }
+.user-row { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+.user-row .name { font-weight: 700; min-width: 110px; }

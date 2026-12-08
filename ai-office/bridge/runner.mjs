@@ -15,22 +15,22 @@ export class Runner {
     this.timer = null;
   }
 
-  enqueue(type, params = {}, { source = 'panel', parentId = null } = {}) {
+  enqueue(type, params = {}, { source = 'panel', parentId = null, by = null } = {}) {
     const def = this.registry.get(type);
     if (!def) throw new InputError(`허용되지 않은 작업입니다: ${type}`);
     if (!['panel', 'n8n', 'chain', 'approval', 'schedule', 'chief', 'test'].includes(source)) source = 'panel';
     const clean = def.validate(params && typeof params === 'object' ? params : {}, this.cfg, this.store);
-    const job = this.store.createJob({ type, team: def.team, worker: def.worker, title: def.title(clean), params: clean, source, heavy: !!def.heavy, parentId });
+    const job = this.store.createJob({ type, team: def.team, worker: def.worker, title: def.title(clean), params: clean, source, heavy: !!def.heavy, parentId, by });
     setImmediate(() => this.kick());
     return job;
   }
 
   /** 끝난(실패·취소·완료) 작업을 같은 내용으로 다시 요청 */
-  retry(id) {
+  retry(id, by = null) {
     const j = this.store.jobs.get(id);
     if (!j) throw new InputError('작업이 없습니다');
     if (j.status === 'queued' || j.status === 'running') throw new InputError('아직 진행 중인 작업입니다');
-    return this.enqueue(j.type, j.params, { source: 'panel', parentId: j.parentId });
+    return this.enqueue(j.type, j.params, { source: 'panel', parentId: j.parentId, by });
   }
 
   cancel(id) {
@@ -118,7 +118,7 @@ export class Runner {
     }
   }
 
-  async decideApproval(id, decision, note) {
+  async decideApproval(id, decision, note, by = null) {
     const a = this.store.approvals.get(id);
     if (!a) throw new InputError('승인 항목이 없습니다');
     if (a.status !== 'pending') throw new InputError('이미 처리한 항목입니다');
@@ -126,10 +126,10 @@ export class Runner {
     const r = await decide(a, decision, note, { cfg: this.cfg, paths: this.paths, postN8n: (u, b) => this.postN8n(u, b) });
     const enq = [];
     for (const e of r.enqueue || []) {
-      try { enq.push(this.enqueue(e.type, e.params, { source: 'approval', parentId: a.jobId }).id); }
+      try { enq.push(this.enqueue(e.type, e.params, { source: 'approval', parentId: a.jobId, by }).id); }
       catch (err) { r.outcome += ` (작업을 만들지 못함: ${err.message})`; }
     }
-    this.store.decideApproval(id, { status: decision === 'approve' ? 'approved' : decision === 'revise' ? 'revised' : 'rejected', note: note || '', outcome: r.outcome, enqueued: enq });
+    this.store.decideApproval(id, { status: decision === 'approve' ? 'approved' : decision === 'revise' ? 'revised' : 'rejected', note: note || '', outcome: r.outcome, enqueued: enq, decidedBy: by });
     this.store.event(a.worker, 'text', `${decision === 'approve' ? '승인됨' : '반려/수정'}: ${a.title}`);
     return this.store.approvals.get(id);
   }

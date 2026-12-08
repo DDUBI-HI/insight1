@@ -198,25 +198,64 @@ test('작업 취소: 대기 중인 작업은 바로 취소된다', async () => {
   assert.equal((await jobDone(r.json.id)).status, 'done');
 });
 
-test('밖에서 보기(보기 전용): 3D 화면·스냅샷만 열리고 토큰·작업·승인·업무 패널은 막힌다', async (t) => {
-  const r2 = fs.mkdtempSync(path.join(os.tmpdir(), 'aio-remote-'));
+test('사무실 공유(로그인): 계정·쿠키·CSRF·역할·기록, 공유 주소에서는 토큰·파일 열기 불가', async (t) => {
+  const r2 = fs.mkdtempSync(path.join(os.tmpdir(), 'aio-share-'));
   const port = await freePort();
-  const cfg = loadConfig({ file: path.join(r2, 'none.json'), override: { demo: true, port, dataDir: path.join(r2, 'data'), inputRoots: [r2], remote: { enabled: true, bind: '127.0.0.2', hosts: ['office-pc'] } } });
+  const cfg = loadConfig({ file: path.join(r2, 'none.json'), override: { demo: true, port, dataDir: path.join(r2, 'data'), inputRoots: [r2], share: { enabled: true, binds: ['127.0.0.2'], hosts: ['office-pc'] } } });
   const a = createApp(cfg);
-  try { await new Promise((ok, no) => { a.remoteServer.once('error', no); a.remoteServer.listen(port, '127.0.0.2', ok); }); }
+  const sh = a.sharedServers[0];
+  try { await new Promise((ok, no) => { sh.once('error', no); sh.listen(port, '127.0.0.2', ok); }); }
   catch (e) { t.skip(`127.0.0.2 를 열 수 없는 환경: ${e.code}`); return; }
-  const get = (p, method = 'GET', host = `office-pc:${port}`) => new Promise((resolve, reject) => {
-    const req = http.request({ host: '127.0.0.2', port, path: p, method, headers: { host, 'x-office-token': a.token() } }, (res) => { res.resume(); res.on('end', () => resolve(res.statusCode)); });
-    req.on('error', reject); req.end();
+  await new Promise((ok) => a.server.listen(port, '127.0.0.1', ok));
+  const req = (addr, p, { method = 'GET', host, headers = {}, body } = {}) => new Promise((resolve, reject) => {
+    const data = body ? JSON.stringify(body) : null;
+    const r = http.request({ host: addr, port, path: p, method, headers: { host: host || `${addr === '127.0.0.1' ? '127.0.0.1' : 'office-pc'}:${port}`, ...(data ? { 'content-type': 'application/json' } : {}), ...headers } }, (res) => {
+      let txt = ''; res.setEncoding('utf8'); res.on('data', (c) => { txt += c; });
+      res.on('end', () => { let json = null; try { json = JSON.parse(txt); } catch { /* 글 */ } resolve({ status: res.statusCode, json, headers: res.headers }); });
+    });
+    r.on('error', reject); r.end(data);
   });
+  const local = (p, o = {}) => req('127.0.0.1', p, { ...o, headers: { 'x-office-token': a.token(), ...(o.headers || {}) } });
+  const remote = (p, o = {}) => req('127.0.0.2', p, o);
   try {
-    assert.equal(await get('/'), 200, '3D 사무실');
-    assert.equal(await get('/api/office'), 200);
-    assert.equal(await get('/api/session'), 403, '토큰은 밖으로 주지 않는다');
-    assert.equal(await get('/api/jobs'), 403, '토큰이 있어도 밖에서는 작업 목록 불가');
-    assert.equal(await get('/api/jobs', 'POST'), 403);
-    assert.equal(await get('/control.html'), 403, '업무 패널은 사무실 PC 에서만');
-    assert.equal(await get('/', 'GET', `evil.example:${port}`), 421);
-    assert.equal(await get('/', 'GET', `127.0.0.1:${port}`), 421, '밖 주소로 로컬 이름을 흉내 내도 막힌다');
-  } finally { a.remoteServer.close(); }
+    assert.equal((await remote('/')).status, 200, '화면 파일은 열린다');
+    assert.equal((await remote('/api/office')).status, 401, '로그인 전에는 업무 정보 없음');
+    assert.equal((await remote('/api/session')).status, 403, '토큰은 공유 주소로 주지 않는다');
+    assert.equal((await remote('/api/jobs', { headers: { 'x-office-token': a.token() } })).status, 401, '공유 주소에서는 토큰도 안 통한다');
+    assert.equal((await remote('/', { host: `127.0.0.1:${port}` })).status, 421);
+    // 관리자(사무실 PC)가 계정 만들기
+    const c1 = await local('/api/users', { method: 'POST', body: { name: '김담당', login: 'kim', role: 'member' } });
+    assert.equal(c1.status, 201); assert.ok(c1.json.password.length >= 10);
+    const c2 = await local('/api/users', { method: 'POST', body: { name: '박보기', login: 'park', role: 'viewer' } });
+    assert.equal((await local('/api/users', { method: 'POST', body: { name: 'x', login: 'kim', role: 'member' } })).status, 400, '같은 아이디');
+    assert.equal((await remote('/api/login', { method: 'POST', body: { login: 'kim', password: 'wrong-password' } })).status, 400);
+    const li = await remote('/api/login', { method: 'POST', body: { login: 'kim', password: c1.json.password } });
+    assert.equal(li.status, 200);
+    const cookie = li.headers['set-cookie'][0].split(';')[0];
+    assert.match(li.headers['set-cookie'][0], /HttpOnly/); assert.match(li.headers['set-cookie'][0], /SameSite=Strict/);
+    const H = { cookie };
+    assert.equal((await remote('/api/office', { headers: H })).status, 200);
+    const me = await remote('/api/me', { headers: H });
+    assert.equal(me.json.name, '김담당'); assert.equal(me.json.mustChange, true);
+    assert.equal((await remote('/api/jobs', { method: 'POST', headers: H, body: { type: 'chief.briefing', params: {} } })).status, 403, 'CSRF 값 없으면 거부');
+    const j = await remote('/api/jobs', { method: 'POST', headers: { ...H, 'x-office-csrf': li.json.csrf }, body: { type: 'chief.briefing', params: {} } });
+    assert.equal(j.status, 201); assert.equal(j.json.by, '김담당', '누가 요청했는지 남는다');
+    assert.equal((await remote('/api/users', { headers: H })).status, 403, '계정 관리는 관리자만');
+    assert.equal((await remote('/api/open', { method: 'POST', headers: { ...H, 'x-office-csrf': li.json.csrf }, body: { folder: 'reports' } })).status, 403, '파일 열기는 사무실 PC 만');
+    assert.equal((await remote('/api/me/password', { method: 'POST', headers: { ...H, 'x-office-csrf': li.json.csrf }, body: { current: c1.json.password, next: 'new-password-123' } })).status, 200);
+    // 보기 전용
+    const lv = await remote('/api/login', { method: 'POST', body: { login: 'park', password: c2.json.password } });
+    const HV = { cookie: lv.headers['set-cookie'][0].split(';')[0], 'x-office-csrf': lv.json.csrf };
+    assert.equal((await remote('/api/office', { headers: HV })).status, 200);
+    assert.equal((await remote('/api/jobs', { method: 'POST', headers: HV, body: { type: 'chief.briefing', params: {} } })).status, 403, '보기 전용은 요청 불가');
+    // 계정 끄면 바로 로그아웃
+    await local(`/api/users/${c2.json.user.id}`, { method: 'POST', body: { disabled: true } });
+    assert.equal((await remote('/api/office', { headers: HV })).status, 401);
+    // 로그아웃
+    await remote('/api/logout', { method: 'POST', headers: { ...H, 'x-office-csrf': li.json.csrf } });
+    assert.equal((await remote('/api/office', { headers: H })).status, 401);
+    // 비밀번호 저장 형식: 원문이 파일에 없다
+    const usersTxt = fs.readFileSync(path.join(r2, 'data', 'secret', 'users.json'), 'utf8');
+    assert.ok(!usersTxt.includes(c1.json.password) && !usersTxt.includes('new-password-123'));
+  } finally { sh.close(); a.server.close(); }
 });

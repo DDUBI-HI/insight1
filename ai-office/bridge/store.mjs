@@ -40,16 +40,16 @@ export class Store {
   jobDir(id) { return path.join(this.paths.jobs, id); }
   writeJob(j) { writeJsonAtomic(path.join(this.jobDir(j.id), 'job.json'), j); }
 
-  createJob({ type, team, worker, title, params, source = 'panel', heavy = false, parentId = null }) {
+  createJob({ type, team, worker, title, params, source = 'panel', heavy = false, parentId = null, by = null }) {
     const j = {
-      id: newId('J'), type, team, worker, title, params, source, heavy, parentId,
+      id: newId('J'), type, team, worker, title, params, source, heavy, parentId, by,
       status: 'queued', createdAt: new Date().toISOString(), startedAt: null, finishedAt: null,
       summary: '', error: '', outputs: [], sessionId: null, log: [], result: null,
     };
     fs.mkdirSync(this.jobDir(j.id), { recursive: true });
     this.writeJob(j);
     this.jobs.set(j.id, j);
-    this.event(worker, 'text', `작업 접수: ${title}`);
+    this.event(worker, 'text', `작업 접수: ${title}${by ? ` (${by})` : ''}`);
     this.emit('job', j);
     return j;
   }

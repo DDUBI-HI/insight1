@@ -18,6 +18,7 @@ import { Runner } from './runner.mjs';
 import { registry } from './jobs/index.mjs';
 import { cardnewsState, slideSvgState, TEAMS, WORKERS } from './jobs/common.mjs';
 import { officeSnapshot } from './office.mjs';
+import { Auth, ROLES, clearCookie, sessionCookie } from './auth.mjs';
 import { startWatch } from './watch.mjs';
 import { currentDeck } from './jobs/team2.mjs';
 import { claudeVersion, readLongToken } from './claude.mjs';
@@ -52,10 +53,16 @@ export function createApp(cfgIn) {
   const info = { lastDocker: null, claude: null, n8n: { at: 0, ok: null } };
   const app = {};
   const allowedHosts = new Set([`127.0.0.1:${cfg.port}`, `localhost:${cfg.port}`, `host.docker.internal:${cfg.port}`, ...(cfg.extraHosts || []).map((h) => `${h}:${cfg.port}`)].map((h) => h.toLowerCase()));
-  // 밖에서 보기(Tailscale 등): 따로 연 주소로만 받고, 3D 사무실 '보기'만 허용한다
-  const remoteOn = !!(cfg.remote?.enabled && cfg.remote?.bind);
-  const remoteHosts = new Set([cfg.remote?.bind, ...(cfg.remote?.hosts || [])].filter(Boolean).flatMap((h) => [String(h), `${h}:${cfg.port}`]).map((h) => h.toLowerCase()));
-  const REMOTE_API = new Set(['/api/health', '/api/config', '/api/office']);
+  // 사무실 공유(와이파이·Tailscale): 따로 연 주소(binds)로 받고, 로그인한 사람만 쓴다.
+  // (예전 설정 remote{bind} 도 같은 방식으로 받아 준다)
+  const share = cfg.share?.enabled ? cfg.share
+    : (cfg.remote?.enabled && cfg.remote?.bind ? { enabled: true, binds: [cfg.remote.bind], hosts: cfg.remote.hosts || [] } : null);
+  const shareBinds = share ? [...new Set((share.binds || []).map(String).filter(Boolean))] : [];
+  const sharedHosts = new Set([...shareBinds, ...(share?.hosts || [])].flatMap((h) => [String(h), `${h}:${cfg.port}`]).map((h) => h.toLowerCase()));
+  const auth = new Auth(paths.secret);
+  const LOCAL_ADMIN = { id: 'local', name: '사무실 PC', role: 'admin', roleLabel: ROLES.admin, local: true };
+  const N8N = { id: 'n8n', name: 'n8n', role: 'member', roleLabel: 'n8n' };
+  const clientIp = (req) => String(req.socket.remoteAddress || '');
 
   const send = (res, code, body, headers = {}) => {
     const isJson = typeof body !== 'string' && !Buffer.isBuffer(body);
@@ -92,7 +99,7 @@ export function createApp(cfgIn) {
   }
 
   function publicJob(j, full = false) {
-    const o = { id: j.id, type: j.type, team: j.team, teamLabel: TEAMS[j.team], worker: j.worker, workerName: WORKERS[j.worker]?.name, title: j.title, status: j.status, source: j.source, heavy: j.heavy, createdAt: j.createdAt, startedAt: j.startedAt, finishedAt: j.finishedAt, summary: j.summary, error: j.error, outputs: j.outputs, parentId: j.parentId };
+    const o = { by: j.by || null, id: j.id, type: j.type, team: j.team, teamLabel: TEAMS[j.team], worker: j.worker, workerName: WORKERS[j.worker]?.name, title: j.title, status: j.status, source: j.source, heavy: j.heavy, createdAt: j.createdAt, startedAt: j.startedAt, finishedAt: j.finishedAt, summary: j.summary, error: j.error, outputs: j.outputs, parentId: j.parentId };
     if (full) { o.params = j.params; o.log = j.log.slice(-120); o.result = j.result; }
     return o;
   }
@@ -106,14 +113,27 @@ export function createApp(cfgIn) {
     return { opened: true, path: p };
   }
 
-  async function api(req, res, url) {
+  async function api(req, res, url, shared) {
     const m = (re) => url.pathname.match(re);
     const method = req.method;
+    const host = String(req.headers.host || '').toLowerCase();
+    const localBrowser = !shared && isLoopback(req) && (host === `127.0.0.1:${cfg.port}` || host === `localhost:${cfg.port}`);
 
     if (url.pathname === '/api/health') return send(res, 200, { ok: true, app: APP, version: VERSION, demo: !!cfg.demo });
     if (url.pathname === '/api/config') return send(res, 200, { lang: cfg.lang || 'ko' });
-    if (url.pathname === '/api/office') return send(res, 200, officeSnapshot({ store, runner, cfg }));
+    if (url.pathname === '/api/login' && method === 'POST') {
+      const b = await readBody(req);
+      const r = auth.login(clientIp(req), b.login, b.password);
+      return send(res, 200, { user: r.user, csrf: r.csrf }, { 'set-cookie': sessionCookie(r.sid) });
+    }
+    if (url.pathname === '/api/logout' && method === 'POST') {
+      const s = auth.fromRequest(req);
+      if (s) auth.logout(s.sid);
+      return send(res, 200, { ok: true }, { 'set-cookie': clearCookie() });
+    }
+    if (url.pathname === '/api/office' && !shared && !req.headers.cookie) return send(res, 200, officeSnapshot({ store, runner, cfg }));
     if (url.pathname === '/api/session') {
+      if (shared) return send(res, 403, { error: '이 PC 의 브라우저에서만 열 수 있습니다' });
       const host = String(req.headers.host || '').toLowerCase();
       const origin = req.headers.origin;
       const localHost = host === `127.0.0.1:${cfg.port}` || host === `localhost:${cfg.port}`;
@@ -122,7 +142,39 @@ export function createApp(cfgIn) {
       return send(res, 200, { token });
     }
 
-    if (!tokenOk(req)) return send(res, 401, { error: '토큰이 없거나 틀렸습니다' });
+    // 누가 요청했나: 사무실 PC(토큰) · n8n(토큰, Docker) · 로그인한 사람(쿠키)
+    let who = null; let viaToken = false;
+    if (!shared && tokenOk(req)) { viaToken = true; who = host.startsWith('host.docker.internal') ? N8N : LOCAL_ADMIN; }
+    else { const s = auth.fromRequest(req); if (s) who = { ...s.user, csrf: s.csrf, sid: s.sid }; }
+    if (url.pathname === '/api/me' && method === 'GET') {
+      if (!who && localBrowser) return send(res, 200, { ...LOCAL_ADMIN });
+      if (!who) return send(res, 401, { error: '로그인이 필요합니다', login: true });
+      return send(res, 200, { id: who.id, name: who.name, role: who.role, roleLabel: who.roleLabel, local: !!who.local, csrf: who.csrf || null, mustChange: !!who.mustChange });
+    }
+    if (url.pathname === '/api/office' && !who && !shared) return send(res, 200, officeSnapshot({ store, runner, cfg }));
+    if (!who) return send(res, 401, { error: shared ? '로그인이 필요합니다' : '토큰이 없거나 틀렸습니다', login: shared });
+    if (!viaToken && method !== 'GET' && method !== 'HEAD' && req.headers['x-office-csrf'] !== who.csrf) return send(res, 403, { error: '요청 확인값이 맞지 않습니다. 화면을 새로 고침해 주세요' });
+    if (url.pathname === '/api/office' && method === 'GET') return send(res, 200, officeSnapshot({ store, runner, cfg }));
+    if (url.pathname === '/api/me/password' && method === 'POST') {
+      if (!who.sid) return send(res, 400, { error: '로그인한 계정만 바꿀 수 있습니다' });
+      const b = await readBody(req);
+      auth.changePassword(who.id, b.current, b.next);
+      return send(res, 200, { ok: true });
+    }
+    if (who.role === 'viewer' && method !== 'GET') return send(res, 403, { error: '보기 전용 계정입니다' });
+    if (url.pathname.startsWith('/api/users')) {
+      if (who.role !== 'admin') return send(res, 403, { error: '관리자만 할 수 있습니다' });
+      if (url.pathname === '/api/users' && method === 'GET') return send(res, 200, auth.list());
+      if (url.pathname === '/api/users' && method === 'POST') return send(res, 201, auth.create(await readBody(req)));
+      const um = m(/^\/api\/users\/([0-9a-f]{12})(?:\/(reset|delete))?$/);
+      if (um && method === 'POST') {
+        if (um[2] === 'reset') return send(res, 200, auth.reset(um[1]));
+        if (um[2] === 'delete') { auth.remove(um[1]); return send(res, 200, { ok: true }); }
+        const b = await readBody(req);
+        return send(res, 200, auth.update(um[1], { role: b.role, disabled: b.disabled }));
+      }
+      return send(res, 404, { error: '없는 주소입니다' });
+    }
 
     if (url.pathname === '/api/status' && method === 'GET') {
       if (!info.claude?.ok) info.claude = claudeVersion(cfg); // 못 찾았으면 매번 다시 찾는다
@@ -138,7 +190,8 @@ export function createApp(cfgIn) {
         inputRoots: cfg.inputRoots,
         schedule: (cfg.schedule || []).filter((s) => s && s.enabled !== false).map((s) => ({ type: s.type, days: s.days, time: s.time })),
         watch: (Array.isArray(cfg.watch) ? cfg.watch : []).filter((w) => w && w.folder).map((w) => ({ folder: w.folder, type: w.type, enabled: w.enabled !== false, exists: fs.existsSync(w.folder), last: app.watch?.status?.[w.folder] || null })),
-        remote: { enabled: remoteOn, bind: cfg.remote?.bind || '', url: remoteOn ? `http://${(cfg.remote.hosts || [])[0] || cfg.remote.bind}:${cfg.port}/` : '', listening: !!app.remoteServer?.listening },
+        share: { enabled: !!share, urls: shareBinds.map((b) => `http://${b}:${cfg.port}/`), names: share?.hosts || [], listening: sharedServers.map((x) => ({ bind: x.bind, ok: !!x.listening })), users: auth.list().filter((u) => !u.disabled).length },
+        me: { name: who.name, role: who.role, local: !!who.local },
         instructorDeck: (() => { const d = currentDeck(cfg, paths); return { path: d, exists: !!d && fs.existsSync(d) }; })(),
         teams: TEAMS, workers: WORKERS,
       });
@@ -148,7 +201,7 @@ export function createApp(cfgIn) {
     if (url.pathname === '/api/jobs' && method === 'POST') {
       const b = await readBody(req);
       const viaDocker = String(req.headers.host || '').toLowerCase().startsWith('host.docker.internal');
-      const job = runner.enqueue(String(b.type || ''), b.params || {}, { source: viaDocker ? 'n8n' : (b.source === 'n8n' ? 'n8n' : 'panel') });
+      const job = runner.enqueue(String(b.type || ''), b.params || {}, { source: viaDocker ? 'n8n' : (b.source === 'n8n' ? 'n8n' : 'panel'), by: who.name });
       return send(res, 201, publicJob(job));
     }
     let mm = m(/^\/api\/jobs\/([^/]+)$/);
@@ -159,7 +212,7 @@ export function createApp(cfgIn) {
     mm = m(/^\/api\/jobs\/([^/]+)\/retry$/);
     if (mm && method === 'POST') {
       if (!ID_RE.test(mm[1]) || !store.jobs.has(mm[1])) return send(res, 404, { error: '작업이 없습니다' });
-      return send(res, 201, publicJob(runner.retry(mm[1])));
+      return send(res, 201, publicJob(runner.retry(mm[1], who.name)));
     }
     mm = m(/^\/api\/jobs\/([^/]+)\/cancel$/);
     if (mm && method === 'POST') {
@@ -176,7 +229,7 @@ export function createApp(cfgIn) {
       if (!ID_RE.test(mm[1])) return send(res, 404, { error: '승인 항목이 없습니다' });
       const b = await readBody(req);
       const note = String(b.note || '').slice(0, 2000);
-      return send(res, 200, await runner.decideApproval(mm[1], String(b.decision || ''), note));
+      return send(res, 200, await runner.decideApproval(mm[1], String(b.decision || ''), note, who.name));
     }
     if (url.pathname === '/api/preview' && method === 'GET') {
       // 승인함 미리보기 그림(PNG)만, 데이터 폴더 안의 파일만 보낸다
@@ -187,6 +240,7 @@ export function createApp(cfgIn) {
       return res.end(fs.readFileSync(f));
     }
     if (url.pathname === '/api/open' && method === 'POST') {
+      if (!who.local) return send(res, 403, { error: '파일 열기는 사무실 PC 에서만 됩니다' });
       const b = await readBody(req);
       let target = null;
       if (ID_RE.test(String(b.jobId || ''))) target = store.jobs.get(b.jobId)?.outputs?.[Number(b.index) || 0];
@@ -197,19 +251,14 @@ export function createApp(cfgIn) {
     return send(res, 404, { error: '없는 주소입니다' });
   }
 
-  async function handle(req, res, remote) {
+  async function handle(req, res, shared) {
     const host = String(req.headers.host || '').toLowerCase();
-    if (!(remote ? remoteHosts : allowedHosts).has(host)) return send(res, 421, { error: 'Host 헤더가 허용되지 않습니다' });
-    if (remote) {
-      const p = String(req.url || '').split('?')[0];
-      const blocked = (req.method !== 'GET' && req.method !== 'HEAD') || (p.startsWith('/api/') && !REMOTE_API.has(p)) || /^\/control\./.test(p);
-      if (blocked) return send(res, 403, p.startsWith('/api/') ? { error: '밖에서는 3D 사무실 보기만 할 수 있습니다' } : '밖에서는 3D 사무실 보기만 할 수 있습니다. 승인·업무 요청은 사무실 PC 에서 해 주세요.');
-    }
+    if (!(shared ? sharedHosts : allowedHosts).has(host)) return send(res, 421, { error: 'Host 헤더가 허용되지 않습니다' });
     if (host.startsWith('host.docker.internal')) info.lastDocker = new Date().toISOString();
     let url;
     try { url = new URL(req.url, `http://${host}`); } catch { return send(res, 400, { error: '주소 오류' }); }
     try {
-      if (url.pathname.startsWith('/api/')) return await api(req, res, url);
+      if (url.pathname.startsWith('/api/')) return await api(req, res, url, shared);
       if (req.method !== 'GET' && req.method !== 'HEAD') return send(res, 405, { error: '허용되지 않는 방법' });
       const key = url.pathname === '/' ? '/index.html' : decodeURIComponent(url.pathname);
       const file = files.get(key);
@@ -225,9 +274,10 @@ export function createApp(cfgIn) {
     }
   }
   const server = http.createServer((req, res) => handle(req, res, false));
-  const remoteServer = remoteOn ? http.createServer((req, res) => handle(req, res, true)) : null;
+  const sharedServers = shareBinds.map((bind) => Object.assign(http.createServer((req, res) => handle(req, res, true)), { bind }));
 
-  app.remoteServer = remoteServer;
+  app.sharedServers = sharedServers;
+  app.remoteServer = sharedServers[0] || null; // 예전 이름(시험 호환)
   app.cfg = cfg; app.paths = paths; app.store = store; app.runner = runner; app.server = server; app.token = () => token;
   return app;
 }
@@ -249,9 +299,9 @@ async function main() {
     console.log(`[ai-office] ${cfg.demo ? '데모 모드 ' : ''}http://127.0.0.1:${cfg.port}/ 에서 실행 중 (데이터: ${app.paths.root})`);
     setImmediate(() => app.runner.kick());
   });
-  if (app.remoteServer) {
-    app.remoteServer.on('error', (e) => console.error(`[ai-office] 밖에서 보기 주소(${cfg.remote.bind})를 열지 못했습니다: ${e.code || e.message} — Tailscale 이 켜져 있는지 확인하세요`));
-    app.remoteServer.listen(cfg.port, cfg.remote.bind, () => console.log(`[ai-office] 밖에서 보기(보기 전용): http://${(cfg.remote.hosts || [])[0] || cfg.remote.bind}:${cfg.port}/`));
+  for (const srv of app.sharedServers) {
+    srv.on('error', (e) => console.error(`[ai-office] 공유 주소(${srv.bind})를 열지 못했습니다: ${e.code || e.message} — 와이파이·Tailscale 연결을 확인하세요`));
+    srv.listen(cfg.port, srv.bind, () => console.log(`[ai-office] 사무실 공유(로그인 필요): http://${srv.bind}:${cfg.port}/`));
   }
   const stop = () => { try { fs.rmSync(pidFile, { force: true }); } catch { /* 무시 */ } process.exit(0); };
   process.on('SIGINT', stop); process.on('SIGTERM', stop);

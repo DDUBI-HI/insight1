@@ -42,6 +42,19 @@ if (process.argv.includes('--instagram-off')) {
   cfg.instagram = { ...(cfg.instagram || {}), enabled: false };
   msgs.push('인스타그램 게시를 껐습니다(승인해도 자동 게시 안 함)');
 }
+if (process.argv.includes('--share-on')) {
+  const binds = String(arg('--binds') || '').split(',').map((x) => clean(x)).filter((x) => /^(\d{1,3}\.){3}\d{1,3}$/.test(x) && !x.startsWith('127.') && x !== '0.0.0.0');
+  if (!binds.length) { console.error('[실패] 공유할 주소(사무실 와이파이·Tailscale IP)가 없습니다'); process.exit(1); }
+  const hosts = String(arg('--hosts') || '').split(',').map((h) => clean(h).toLowerCase().replace(/\.$/, '')).filter((h) => /^[a-z0-9.-]{1,120}$/.test(h));
+  cfg.share = { enabled: true, binds, hosts };
+  cfg.remote = { ...(cfg.remote || {}), enabled: false };
+  msgs.push(`사무실 공유 켬(로그인 필요): ${binds.map((b) => `http://${b}:${cfg.port || 8765}/`).join('  ')}`);
+}
+if (process.argv.includes('--share-off')) {
+  cfg.share = { ...(cfg.share || {}), enabled: false };
+  cfg.remote = { ...(cfg.remote || {}), enabled: false };
+  msgs.push('사무실 공유를 껐습니다(이 PC 에서만 사용)');
+}
 if (process.argv.includes('--remote-on')) {
   const bind = clean(arg('--bind'));
   if (!/^100\.(6[4-9]|[7-9]\d|1[01]\d|12[0-7])\.\d{1,3}\.\d{1,3}$/.test(bind)) { console.error(`[실패] Tailscale 주소(100.64~100.127.x.x)가 아닙니다: ${bind}`); process.exit(1); }
