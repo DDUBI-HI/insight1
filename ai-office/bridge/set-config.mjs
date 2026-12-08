@@ -42,6 +42,17 @@ if (process.argv.includes('--instagram-off')) {
   cfg.instagram = { ...(cfg.instagram || {}), enabled: false };
   msgs.push('인스타그램 게시를 껐습니다(승인해도 자동 게시 안 함)');
 }
+if (process.argv.includes('--remote-on')) {
+  const bind = clean(arg('--bind'));
+  if (!/^100\.(6[4-9]|[7-9]\d|1[01]\d|12[0-7])\.\d{1,3}\.\d{1,3}$/.test(bind)) { console.error(`[실패] Tailscale 주소(100.64~100.127.x.x)가 아닙니다: ${bind}`); process.exit(1); }
+  const hosts = String(arg('--hosts') || '').split(',').map((h) => clean(h).toLowerCase().replace(/\.$/, '')).filter((h) => /^[a-z0-9.-]{1,120}$/.test(h));
+  cfg.remote = { enabled: true, bind, hosts };
+  msgs.push(`밖에서 보기 켬(보기 전용): http://${hosts[0] || bind}:${cfg.port || 8765}/`);
+}
+if (process.argv.includes('--remote-off')) {
+  cfg.remote = { ...(cfg.remote || {}), enabled: false };
+  msgs.push('밖에서 보기를 껐습니다');
+}
 if (process.argv.includes('--watch-off')) {
   cfg.watch = (Array.isArray(cfg.watch) ? cfg.watch : []).map((w) => (w.type === 'instructor.deck_add' ? { ...w, enabled: false } : w));
   msgs.push('강사 폴더 감시를 껐습니다');

@@ -220,6 +220,7 @@
         ["카드뉴스 에이전트 (insight1 복사본)", s.agents.cardnews.ok ? ["ok", `사용 가능 · ${s.agents.cardnews.msg}`] : [s.demo ? "warn" : "bad", s.agents.cardnews.msg]],
         ["n8n (이 PC → n8n)", s.n8n.reachable ? ["ok", `연결됨 · ${s.n8n.baseUrl}`] : ["bad", `응답 없음 · ${s.n8n.baseUrl}`]],
         ["n8n → AI 사무실 접속", s.n8n.lastRequestFromDocker ? ["ok", `확인됨 · 마지막 ${when(s.n8n.lastRequestFromDocker)}`] : ["warn", "미확인 — n8n 에서 아직 요청이 온 적 없습니다(연결테스트 스크립트로 확인)"]],
+        ["밖에서 보기 (Tailscale)", s.remote?.enabled ? (s.remote.listening ? ["ok", `켜짐(보기 전용) · ${s.remote.url}`] : ["bad", `설정됐지만 열리지 않음 — Tailscale 이 켜져 있는지 확인 · ${s.remote.bind}`]) : ["warn", "꺼짐 — REMOTE-VIEW.bat 으로 켤 수 있음"]],
         ["작업 완료 알림 (n8n 웹훅)", s.webhooks.events ? ["ok", "설정됨(발송 결과는 n8n 실행 기록에서 확인)"] : ["warn", "미설정 — 패널에서만 확인"]],
         ["인스타그램 게시", s.instagram.enabled ? ["warn", "n8n 흐름으로 넘김(실제 게시는 n8n 에서 확인)"] : ["warn", "미연동 — 승인 후 압축 파일로 직접 게시"]],
         ["고객사 메일 발송", ["ok", "자동 발송 없음(항상 사람이 직접 보냄)"]],

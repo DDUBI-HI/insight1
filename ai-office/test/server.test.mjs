@@ -197,3 +197,26 @@ test('작업 취소: 대기 중인 작업은 바로 취소된다', async () => {
   assert.equal(r.json.type, 'chief.briefing');
   assert.equal((await jobDone(r.json.id)).status, 'done');
 });
+
+test('밖에서 보기(보기 전용): 3D 화면·스냅샷만 열리고 토큰·작업·승인·업무 패널은 막힌다', async (t) => {
+  const r2 = fs.mkdtempSync(path.join(os.tmpdir(), 'aio-remote-'));
+  const port = await freePort();
+  const cfg = loadConfig({ file: path.join(r2, 'none.json'), override: { demo: true, port, dataDir: path.join(r2, 'data'), inputRoots: [r2], remote: { enabled: true, bind: '127.0.0.2', hosts: ['office-pc'] } } });
+  const a = createApp(cfg);
+  try { await new Promise((ok, no) => { a.remoteServer.once('error', no); a.remoteServer.listen(port, '127.0.0.2', ok); }); }
+  catch (e) { t.skip(`127.0.0.2 를 열 수 없는 환경: ${e.code}`); return; }
+  const get = (p, method = 'GET', host = `office-pc:${port}`) => new Promise((resolve, reject) => {
+    const req = http.request({ host: '127.0.0.2', port, path: p, method, headers: { host, 'x-office-token': a.token() } }, (res) => { res.resume(); res.on('end', () => resolve(res.statusCode)); });
+    req.on('error', reject); req.end();
+  });
+  try {
+    assert.equal(await get('/'), 200, '3D 사무실');
+    assert.equal(await get('/api/office'), 200);
+    assert.equal(await get('/api/session'), 403, '토큰은 밖으로 주지 않는다');
+    assert.equal(await get('/api/jobs'), 403, '토큰이 있어도 밖에서는 작업 목록 불가');
+    assert.equal(await get('/api/jobs', 'POST'), 403);
+    assert.equal(await get('/control.html'), 403, '업무 패널은 사무실 PC 에서만');
+    assert.equal(await get('/', 'GET', `evil.example:${port}`), 421);
+    assert.equal(await get('/', 'GET', `127.0.0.1:${port}`), 421, '밖 주소로 로컬 이름을 흉내 내도 막힌다');
+  } finally { a.remoteServer.close(); }
+});

@@ -15,6 +15,8 @@ const DEFAULTS = {
   port: 8765,
   bindHost: '127.0.0.1',
   extraHosts: [],
+  // 밖에서 보기(Tailscale): bind = Tailscale IP(100.x), hosts = PC 이름들. 보기 전용
+  remote: { enabled: false, bind: '', hosts: [] },
   dataDir: IS_WIN ? 'C:\\AI-OFFICE\\office-data' : path.join(ROOT, '.office-data'),
   claudePath: 'claude',
   // 설정 파일에 없으면 설치 스크립트가 만드는 기본 위치를 쓴다

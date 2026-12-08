@@ -52,6 +52,10 @@ export function createApp(cfgIn) {
   const info = { lastDocker: null, claude: null, n8n: { at: 0, ok: null } };
   const app = {};
   const allowedHosts = new Set([`127.0.0.1:${cfg.port}`, `localhost:${cfg.port}`, `host.docker.internal:${cfg.port}`, ...(cfg.extraHosts || []).map((h) => `${h}:${cfg.port}`)].map((h) => h.toLowerCase()));
+  // 밖에서 보기(Tailscale 등): 따로 연 주소로만 받고, 3D 사무실 '보기'만 허용한다
+  const remoteOn = !!(cfg.remote?.enabled && cfg.remote?.bind);
+  const remoteHosts = new Set([cfg.remote?.bind, ...(cfg.remote?.hosts || [])].filter(Boolean).flatMap((h) => [String(h), `${h}:${cfg.port}`]).map((h) => h.toLowerCase()));
+  const REMOTE_API = new Set(['/api/health', '/api/config', '/api/office']);
 
   const send = (res, code, body, headers = {}) => {
     const isJson = typeof body !== 'string' && !Buffer.isBuffer(body);
@@ -134,6 +138,7 @@ export function createApp(cfgIn) {
         inputRoots: cfg.inputRoots,
         schedule: (cfg.schedule || []).filter((s) => s && s.enabled !== false).map((s) => ({ type: s.type, days: s.days, time: s.time })),
         watch: (Array.isArray(cfg.watch) ? cfg.watch : []).filter((w) => w && w.folder).map((w) => ({ folder: w.folder, type: w.type, enabled: w.enabled !== false, exists: fs.existsSync(w.folder), last: app.watch?.status?.[w.folder] || null })),
+        remote: { enabled: remoteOn, bind: cfg.remote?.bind || '', url: remoteOn ? `http://${(cfg.remote.hosts || [])[0] || cfg.remote.bind}:${cfg.port}/` : '', listening: !!app.remoteServer?.listening },
         instructorDeck: (() => { const d = currentDeck(cfg, paths); return { path: d, exists: !!d && fs.existsSync(d) }; })(),
         teams: TEAMS, workers: WORKERS,
       });
@@ -192,9 +197,14 @@ export function createApp(cfgIn) {
     return send(res, 404, { error: '없는 주소입니다' });
   }
 
-  const server = http.createServer(async (req, res) => {
+  async function handle(req, res, remote) {
     const host = String(req.headers.host || '').toLowerCase();
-    if (!allowedHosts.has(host)) return send(res, 421, { error: 'Host 헤더가 허용되지 않습니다' });
+    if (!(remote ? remoteHosts : allowedHosts).has(host)) return send(res, 421, { error: 'Host 헤더가 허용되지 않습니다' });
+    if (remote) {
+      const p = String(req.url || '').split('?')[0];
+      const blocked = (req.method !== 'GET' && req.method !== 'HEAD') || (p.startsWith('/api/') && !REMOTE_API.has(p)) || /^\/control\./.test(p);
+      if (blocked) return send(res, 403, p.startsWith('/api/') ? { error: '밖에서는 3D 사무실 보기만 할 수 있습니다' } : '밖에서는 3D 사무실 보기만 할 수 있습니다. 승인·업무 요청은 사무실 PC 에서 해 주세요.');
+    }
     if (host.startsWith('host.docker.internal')) info.lastDocker = new Date().toISOString();
     let url;
     try { url = new URL(req.url, `http://${host}`); } catch { return send(res, 400, { error: '주소 오류' }); }
@@ -213,8 +223,11 @@ export function createApp(cfgIn) {
       if (code === 500) console.error(`[ai-office] ${req.method} ${url?.pathname}:`, e);
       return send(res, code, { error: String(e.message || e) });
     }
-  });
+  }
+  const server = http.createServer((req, res) => handle(req, res, false));
+  const remoteServer = remoteOn ? http.createServer((req, res) => handle(req, res, true)) : null;
 
+  app.remoteServer = remoteServer;
   app.cfg = cfg; app.paths = paths; app.store = store; app.runner = runner; app.server = server; app.token = () => token;
   return app;
 }
@@ -236,6 +249,10 @@ async function main() {
     console.log(`[ai-office] ${cfg.demo ? '데모 모드 ' : ''}http://127.0.0.1:${cfg.port}/ 에서 실행 중 (데이터: ${app.paths.root})`);
     setImmediate(() => app.runner.kick());
   });
+  if (app.remoteServer) {
+    app.remoteServer.on('error', (e) => console.error(`[ai-office] 밖에서 보기 주소(${cfg.remote.bind})를 열지 못했습니다: ${e.code || e.message} — Tailscale 이 켜져 있는지 확인하세요`));
+    app.remoteServer.listen(cfg.port, cfg.remote.bind, () => console.log(`[ai-office] 밖에서 보기(보기 전용): http://${(cfg.remote.hosts || [])[0] || cfg.remote.bind}:${cfg.port}/`));
+  }
   const stop = () => { try { fs.rmSync(pidFile, { force: true }); } catch { /* 무시 */ } process.exit(0); };
   process.on('SIGINT', stop); process.on('SIGTERM', stop);
 }
