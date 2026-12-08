@@ -55,24 +55,38 @@ jobs:
 
       # 렌더할 덱: 수동 실행이면 지정한 덱(비우면 전체), push 면 바뀐 덱만.
       # 덱 밖의 파일(CSS·스크립트·폰트·워크플로)이 바뀌었으면 전체를 다시 렌더합니다.
+      # 새 브랜치(이전 커밋 없음)는 '다른 원격 브랜치에 없는 커밋', 즉 이번에 새로 올린 커밋에서
+      # 바뀐 덱만 렌더합니다 — 덱마다 새 브랜치를 만드는 /cardnews 가 전체를 다시 렌더해
+      # Unsplash 시간당 한도(50회)를 넘기지 않게.
       - name: 렌더할 덱 고르기
         id: decks
         if: steps.key.outputs.ok == 'true'
         env:
           INPUT_DECK: ${{ github.event.inputs.deck }}
           BEFORE: ${{ github.event.before }}
+          BRANCH: ${{ github.ref_name }}
         run: |
-          if [ "${{ github.event_name }}" = "workflow_dispatch" ]; then
-            if [ -n "$INPUT_DECK" ]; then list="decks/$INPUT_DECK"; else list=$(ls -d decks/*/ | sed 's:/$::' | tr '\n' ' '); fi
-          elif [ -z "$BEFORE" ] || ! git cat-file -e "$BEFORE^{commit}" 2>/dev/null; then
-            list=$(ls -d decks/*/ | sed 's:/$::' | tr '\n' ' ')
-          else
-            changed=$(git diff --name-only "$BEFORE" "${{ github.sha }}" -- ..)
+          all_decks() { ls -d decks/*/ | sed 's:/$::' | tr '\n' ' '; }
+          pick() {  # 바뀐 파일 목록(stdin) → 렌더할 덱
+            changed=$(cat)
             if echo "$changed" | grep -v '^cardnews/decks/' | grep -qE '^(cardnews/|fonts/|\.github/workflows/cardnews-render\.yml)'; then
-              list=$(ls -d decks/*/ | sed 's:/$::' | tr '\n' ' ')
+              all_decks
             else
-              list=$(echo "$changed" | sed -n 's:^cardnews/\(decks/[^/]*\)/.*:\1:p' | sort -u | while read d; do [ -f "$d/index.html" ] && echo "$d"; done | tr '\n' ' ')
+              echo "$changed" | sed -n 's:^cardnews/\(decks/[^/]*\)/.*:\1:p' | sort -u | while read d; do [ -f "$d/index.html" ] && echo "$d"; done | tr '\n' ' '
             fi
+          }
+          if [ "${{ github.event_name }}" = "workflow_dispatch" ]; then
+            if [ -n "$INPUT_DECK" ]; then list="decks/$INPUT_DECK"; else list=$(all_decks); fi
+          elif [ -z "$BEFORE" ] || ! git cat-file -e "$BEFORE^{commit}" 2>/dev/null; then
+            others=$(git for-each-ref --format='%(refname)' refs/remotes/origin | grep -v -x -e "refs/remotes/origin/$BRANCH" -e 'refs/remotes/origin/HEAD' || true)
+            if [ -n "$others" ] && new=$(git rev-list "${{ github.sha }}" --not $others); then
+              echo "새 브랜치 — 새로 올린 커밋 $(echo "$new" | grep -c . || true)개에서 바뀐 덱만"
+              list=$(for c in $new; do git diff-tree --no-commit-id --name-only -r "$c"; done | sort -u | pick)
+            else
+              list=$(all_decks)
+            fi
+          else
+            list=$(git diff --name-only "$BEFORE" "${{ github.sha }}" -- .. | pick)
           fi
           echo "렌더할 덱: ${list:-없음}"
           echo "list=$list" >> "$GITHUB_OUTPUT"
