@@ -6,49 +6,63 @@
       "card": "01-cover",
       "query": "person sitting at desk looking at computer screen office uncertain",
       "unsplash": "20WoowHnS5k",
-      "page": "https://unsplash.com/photos/a-man-sitting-at-a-desk-looking-at-a-computer-screen-20WoowHnS5k"
+      "page": "https://unsplash.com/photos/a-man-sitting-at-a-desk-looking-at-a-computer-screen-20WoowHnS5k",
+      "author": "charlesdeluvio",
+      "author_url": "https://unsplash.com/@charlesdeluvio"
     },
     {
       "file": "intro.jpg",
       "card": "02-intro",
       "query": "empty modern office workspace with computers wall above",
       "unsplash": "3nROCRjZiFQ",
-      "page": "https://unsplash.com/photos/empty-office-room-3nROCRjZiFQ"
+      "page": "https://unsplash.com/photos/empty-office-room-3nROCRjZiFQ",
+      "author": "Razlan Hanafiah",
+      "author_url": "https://unsplash.com/@razlanisme"
     },
     {
       "file": "gap1-access.jpg",
       "card": "05-gap1-access",
       "query": "empty office desk with computer monitor no one working",
       "unsplash": "HsMVmGngmWM",
-      "page": "https://unsplash.com/photos/an-empty-office-desk-in-front-of-a-window-HsMVmGngmWM"
+      "page": "https://unsplash.com/photos/an-empty-office-desk-in-front-of-a-window-HsMVmGngmWM",
+      "author": "Jon Tyson",
+      "author_url": "https://unsplash.com/@jontyson"
     },
     {
       "file": "gap2-skill.jpg",
       "card": "06-gap2-skill",
       "query": "office worker learning laptop focused training",
       "unsplash": "RD8ult6shiY",
-      "page": "https://unsplash.com/photos/man-working-at-desk-with-laptop-and-notes-RD8ult6shiY"
+      "page": "https://unsplash.com/photos/man-working-at-desk-with-laptop-and-notes-RD8ult6shiY",
+      "author": "Vitaly Gariev",
+      "author_url": "https://unsplash.com/@silverkblack"
     },
     {
       "file": "gap3-trust.jpg",
       "card": "07-gap3-trust",
       "query": "person hesitating looking at laptop screen office thinking",
       "unsplash": "iOHjNT44VoM",
-      "page": "https://unsplash.com/photos/a-woman-sitting-in-front-of-a-laptop-computer-iOHjNT44VoM"
+      "page": "https://unsplash.com/photos/a-woman-sitting-in-front-of-a-laptop-computer-iOHjNT44VoM",
+      "author": "Bermix Studio",
+      "author_url": "https://unsplash.com/@bermixstudio"
     },
     {
       "file": "faq.jpg",
       "card": "11-faq",
       "query": "two colleagues discussing at laptop office meeting",
       "unsplash": "tRvuRPE8cr4",
-      "page": "https://unsplash.com/photos/two-colleagues-collaborating-on-a-project-at-a-laptop-tRvuRPE8cr4"
+      "page": "https://unsplash.com/photos/two-colleagues-collaborating-on-a-project-at-a-laptop-tRvuRPE8cr4",
+      "author": "Vitaly Gariev",
+      "author_url": "https://unsplash.com/@silverkblack"
     },
     {
       "file": "closing.jpg",
       "card": "13-closing",
       "query": "modern glass office building sky looking up",
       "unsplash": "wyF7ZzJSMAM",
-      "page": "https://unsplash.com/photos/modern-building-with-glass-facade-reflecting-clouds-wyF7ZzJSMAM"
+      "page": "https://unsplash.com/photos/modern-building-with-glass-facade-reflecting-clouds-wyF7ZzJSMAM",
+      "author": "Sebastian Schuster",
+      "author_url": "https://unsplash.com/@sschusterphotoart"
     }
   ]
 }
