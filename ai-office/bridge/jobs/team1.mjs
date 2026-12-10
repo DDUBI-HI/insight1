@@ -37,7 +37,7 @@ function newestFile(dir, exts) {
   return files.sort((a, b) => fs.statSync(b).mtimeMs - fs.statSync(a).mtimeMs)[0] || null;
 }
 
-/** 범용화(/generic-redesign) 한 건 — TEAM1(범용본 만들기)과 TEAM2(강사 대표 프로그램 디자인 통일)가 같이 쓴다 */
+/** 범용화(/generic-redesign) 한 건 — TEAM1 범용본 만들기 */
 export async function runGenericRedesign(ctx, { file, dst, reviewKind, reviewTitle, worker }) {
   requireAgent(slideSvgState(ctx.cfg), ctx.cfg);
   fs.mkdirSync(dst, { recursive: true });

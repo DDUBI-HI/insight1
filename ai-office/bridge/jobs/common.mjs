@@ -16,7 +16,7 @@ export const WORKERS = {
   't1-analyst': { name: '문의분석', team: 'team1', role: '교육 문의를 읽고 맞는 범용 제안서를 찾습니다' },
   't1-writer': { name: '제안서작성', team: 'team1', role: '범용 제안서를 고객 문의에 맞게 고칩니다(/slide, /generic-redesign)' },
   't2-analyst': { name: '프로필분석', team: 'team2', role: '신규 강사 프로필(PDF·PPT)을 읽어 정리합니다' },
-  't2-keeper': { name: '강사풀관리', team: 'team2', role: '강사풀 반영·중복 검증·대표 프로그램 디자인 통일' },
+  't2-keeper': { name: '강사풀관리', team: 'team2', role: '강사풀 반영·중복 검증·강사풀 PPT 추가' },
   't3-research': { name: '트렌드리서치', team: 'team3', role: 'AI·HRD·리더십 트렌드를 조사하고 주제를 고릅니다' },
   't3-editor': { name: '카드뉴스', team: 'team3', role: '카드뉴스와 인스타그램 글을 만듭니다(/cardnews)' },
 };

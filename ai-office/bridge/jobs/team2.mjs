@@ -8,7 +8,6 @@ import { ROOT } from '../config.mjs';
 import { COMMON_RULES, requireAgent, slideSvgState } from './common.mjs';
 import { InputError } from '../util.mjs';
 import { planUpdate, profileToRecord, readPool, verifyPool } from '../instructors.mjs';
-import { runGenericRedesign } from './team1.mjs';
 
 const CONVERTER = { '.pdf': 'pdf_to_md.py', '.pptx': 'ppt_to_md.py', '.docx': 'doc_to_md.py' };
 const MAX_TEXT = 30000;
@@ -216,25 +215,5 @@ export const team2Jobs = [
       const err = v.issues.filter((i) => i.level === '오류').length;
       return { summary: `강사 ${v.count}명 점검: 오류 ${err}건, 주의 ${v.issues.length - err}건`, outputs: [file], result: v };
     },
-  },
-  {
-    type: 'instructor.redesign',
-    team: 'team2', worker: 't2-keeper', label: '대표 프로그램 제안서 디자인 통일', heavy: true,
-    desc: '강사의 대표 프로그램 제안서를 /generic-redesign 으로 인싸이트러닝 테마 범용본으로 바꿔 강사별 폴더에 저장합니다.',
-    fields: [
-      { name: 'file', label: '대표 프로그램 제안서 전체 경로', kind: 'file', required: true },
-      { name: 'name', label: '강사 이름', kind: 'text', required: true, max: 40 },
-    ],
-    validate: (p, cfg) => ({
-      file: checkInputFile(p.file, cfg, { exts: ['.pptx', '.ppt', '.pdf', '.docx'], label: '제안서 파일' }),
-      name: cleanText(p.name, { max: 40, required: true, label: '강사 이름', multiline: false }),
-    }),
-    title: (p) => `디자인 통일: ${p.name} — ${path.basename(p.file)}`,
-    run: (ctx) => runGenericRedesign(ctx, {
-      file: ctx.job.params.file,
-      dst: path.join(ctx.paths.instructorDirs, safeName(ctx.job.params.name, 40), '대표프로그램_디자인통일'),
-      reviewKind: 'design.review', worker: 't2-keeper',
-      reviewTitle: `디자인 통일 결과 확인 — ${ctx.job.params.name}`,
-    }),
   },
 ];
