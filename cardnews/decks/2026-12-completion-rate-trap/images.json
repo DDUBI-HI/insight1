@@ -6,49 +6,63 @@
       "card": "01-cover",
       "query": "diverse business team training workshop office",
       "unsplash": "w4j16upQBqE",
-      "page": "https://unsplash.com/photos/business-people-attending-a-presentation-in-a-modern-office-w4j16upQBqE"
+      "page": "https://unsplash.com/photos/business-people-attending-a-presentation-in-a-modern-office-w4j16upQBqE",
+      "author": "Vitaly Gariev",
+      "author_url": "https://unsplash.com/@silverkblack"
     },
     {
       "file": "intro.jpg",
       "card": "02-intro",
       "query": "empty modern office meeting room ceiling wall",
       "unsplash": "3nROCRjZiFQ",
-      "page": "https://unsplash.com/photos/empty-office-room-3nROCRjZiFQ"
+      "page": "https://unsplash.com/photos/empty-office-room-3nROCRjZiFQ",
+      "author": "Razlan Hanafiah",
+      "author_url": "https://unsplash.com/@razlanisme"
     },
     {
       "file": "application.jpg",
       "card": "05-signal1-application",
       "query": "employee focused working at desk laptop office",
       "unsplash": "1x9j5WObQB8",
-      "page": "https://unsplash.com/photos/a-man-sitting-at-a-desk-working-on-a-laptop-1x9j5WObQB8"
+      "page": "https://unsplash.com/photos/a-man-sitting-at-a-desk-working-on-a-laptop-1x9j5WObQB8",
+      "author": "Rodeo Project Management Software",
+      "author_url": "https://unsplash.com/@getrodeo"
     },
     {
       "file": "behavior.jpg",
       "card": "06-signal2-behavior",
       "query": "two coworkers reviewing work together office",
       "unsplash": "zQXdDfmkevA",
-      "page": "https://unsplash.com/photos/two-colleagues-reviewing-documents-at-an-office-desk-zQXdDfmkevA"
+      "page": "https://unsplash.com/photos/two-colleagues-reviewing-documents-at-an-office-desk-zQXdDfmkevA",
+      "author": "Vitaly Gariev",
+      "author_url": "https://unsplash.com/@silverkblack"
     },
     {
       "file": "transfer.jpg",
       "card": "08-signal4-transfer",
       "query": "team leader supporting team members meeting office",
       "unsplash": "4Rvy2Nz6RyE",
-      "page": "https://unsplash.com/photos/two-smiling-men-discussing-documents-at-an-office-desk-4Rvy2Nz6RyE"
+      "page": "https://unsplash.com/photos/two-smiling-men-discussing-documents-at-an-office-desk-4Rvy2Nz6RyE",
+      "author": "Md Ishak Rahman",
+      "author_url": "https://unsplash.com/@mdishakrahman"
     },
     {
       "file": "faq.jpg",
       "card": "11-faq",
       "query": "two colleagues discussing data laptop office",
       "unsplash": "YuO3d4XS6yw",
-      "page": "https://unsplash.com/photos/a-man-and-a-woman-sitting-at-a-table-looking-at-a-laptop-YuO3d4XS6yw"
+      "page": "https://unsplash.com/photos/a-man-and-a-woman-sitting-at-a-table-looking-at-a-laptop-YuO3d4XS6yw",
+      "author": "Vitaly Gariev",
+      "author_url": "https://unsplash.com/@silverkblack"
     },
     {
       "file": "closing.jpg",
       "card": "13-closing",
       "query": "modern office building glass facade sky",
       "unsplash": "8SUF4_U1V0U",
-      "page": "https://unsplash.com/photos/modern-glass-buildings-against-a-bright-sky-8SUF4_U1V0U"
+      "page": "https://unsplash.com/photos/modern-glass-buildings-against-a-bright-sky-8SUF4_U1V0U",
+      "author": "Alex Robertson",
+      "author_url": "https://unsplash.com/@observationalme"
     }
   ]
 }
