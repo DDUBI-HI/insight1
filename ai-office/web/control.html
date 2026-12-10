@@ -1,0 +1,94 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light">
+<title>AI 사무실 업무 패널</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Crect x='1' y='3' width='14' height='11' rx='2' fill='%231f3a93'/%3E%3Crect x='4' y='6' width='8' height='2' fill='%23fff'/%3E%3Crect x='4' y='9' width='5' height='2' fill='%23fff'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="control.css">
+</head>
+<body>
+<header class="bar">
+  <h1>인싸이트러닝 AI 사무실 · 업무 패널</h1>
+  <span id="demo-chip" class="chip warn" hidden>데모 모드 — 진짜 Claude 를 쓰지 않습니다</span>
+  <span id="run-chip" class="chip"></span>
+  <a class="btn ghost" href="index.html" target="ai-office-3d">3D 사무실 보기</a>
+  <span id="me-chip" class="chip"></span>
+  <button id="logout" class="btn ghost" type="button" hidden>로그아웃</button>
+</header>
+
+<nav class="tabs" role="tablist">
+  <button role="tab" data-tab="approvals" aria-selected="true">승인함 <b id="ap-count" class="badge" hidden></b></button>
+  <button role="tab" data-tab="request" aria-selected="false">업무 요청</button>
+  <button role="tab" data-tab="jobs" aria-selected="false">작업 현황</button>
+  <button role="tab" data-tab="status" aria-selected="false">연결 상태</button>
+  <button role="tab" data-tab="people" aria-selected="false" hidden id="people-tab">사람 관리</button>
+  <button role="tab" data-tab="account" aria-selected="false" hidden id="account-tab">내 계정</button>
+</nav>
+
+<main>
+  <p id="flash" class="flash" role="status" hidden></p>
+  <p id="restart-note" class="flash bad" role="alert" hidden></p>
+
+  <section id="tab-approvals" class="tab">
+    <p class="hint">AI 직원이 사람 확인이 필요한 일을 올려 둔 곳입니다. 고객사 메일 발송·인스타그램 공개 게시는 이 화면에서 승인해도 자동으로 하지 않습니다.</p>
+    <ul id="approvals" class="cards"></ul>
+    <details class="past"><summary>지난 결정 보기</summary><ul id="approvals-past" class="cards small"></ul></details>
+  </section>
+
+  <section id="tab-request" class="tab" hidden>
+    <div class="card chief">
+      <h2>AI 비서실장에게 요청</h2>
+      <p class="hint">평소 말투로 적으면 비서실장이 맞는 팀에 나눠 줍니다. 오래 걸리는 작업은 승인함에 먼저 올립니다.</p>
+      <form id="chief-form" class="form">
+        <textarea name="text" rows="3" maxlength="3000" required placeholder="예) 이번 주 카드뉴스 주제 좀 찾아서 초안까지 만들어줘"></textarea>
+        <button class="btn" type="submit">비서실장에게 보내기</button>
+      </form>
+    </div>
+    <div id="team-forms"></div>
+  </section>
+
+  <section id="tab-jobs" class="tab" hidden>
+    <p class="hint">작업은 한 번에 하나씩 차례로 처리합니다. 제목을 누르면 작업 기록과 결과 파일을 봅니다.</p>
+    <ul id="jobs" class="list"></ul>
+  </section>
+
+  <section id="tab-people" class="tab" hidden>
+    <p class="hint">사무실 사람 계정을 만들고 관리합니다. 모두 같은 권한(요청·승인)이고, 관리자는 계정 관리까지 합니다. 만들면 나오는 <b>임시 비밀번호는 한 번만</b> 보이니 본인에게 전해 주세요.</p>
+    <div class="card">
+      <h3>계정 만들기</h3>
+      <form id="user-form" class="form grid3">
+        <label>이름<input name="name" type="text" required maxlength="30" placeholder="홍길동"></label>
+        <label>아이디<input name="login" type="text" required maxlength="32" placeholder="hong (영문 소문자)" autocapitalize="none"></label>
+        <label>역할<select name="role"><option value="member" selected>담당자 (요청·승인)</option><option value="admin">관리자 (+계정 관리)</option><option value="viewer">보기 전용</option></select></label>
+        <button class="btn" type="submit">만들기</button>
+      </form>
+      <pre id="new-pw" class="detail" hidden></pre>
+    </div>
+    <ul id="users" class="list"></ul>
+    <p class="hint" id="share-urls"></p>
+  </section>
+
+  <section id="tab-account" class="tab" hidden>
+    <div class="card">
+      <h3>비밀번호 바꾸기</h3>
+      <form id="pw-form" class="form">
+        <label>지금 비밀번호<input name="current" type="password" required autocomplete="current-password"></label>
+        <label>새 비밀번호 (8자 이상)<input name="next" type="password" required minlength="8" autocomplete="new-password"></label>
+        <button class="btn" type="submit">바꾸기</button>
+      </form>
+    </div>
+  </section>
+
+  <section id="tab-status" class="tab" hidden>
+    <p class="hint">실제로 확인한 것만 "연결됨"으로 표시합니다. 확인할 수 없는 것은 "미확인", 설정하지 않은 것은 "미설정/미연동"입니다.</p>
+    <table class="status"><tbody id="status-rows"></tbody></table>
+    <h3>폴더 바로 열기</h3>
+    <div id="folders" class="row"></div>
+  </section>
+</main>
+
+<script src="control.js"></script>
+</body>
+</html>
