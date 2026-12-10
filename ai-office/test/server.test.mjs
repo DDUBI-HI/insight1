@@ -63,6 +63,7 @@ test('보안: Host 헤더·토큰·허용 목록·정적 파일 범위', async (
   assert.match(page.headers.get('content-security-policy'), /script-src 'self'/);
   const open = await call('POST', '/api/open', { folder: '__proto__' });
   assert.equal(open.status, 400);
+  assert.equal((await (await fetch(base + '/api/health', { headers: H() })).json()).restartNeeded, false, '켠 뒤 코드가 안 바뀌었으면 다시 켜기 안내 없음');
   const st = await call('GET', '/api/status');
   assert.equal(st.json.n8n.reachable, false, '없는 n8n 을 연결됨으로 표시하지 않는다');
   assert.equal(st.json.instagram.enabled, false);

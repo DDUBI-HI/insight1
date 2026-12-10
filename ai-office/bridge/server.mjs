@@ -30,6 +30,25 @@ const MIME = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; cha
 const UPLOAD_EXTS = { '.pptx': 'PK', '.docx': 'PK', '.pdf': '%PDF', '.ppt': '\xD0\xCF\x11\xE0', '.doc': '\xD0\xCF\x11\xE0', '.txt': '', '.md': '' };
 const CSP = "default-src 'self'; img-src 'self' data: blob:; style-src 'self' 'unsafe-inline'; script-src 'self'; connect-src 'self'; frame-ancestors 'none'; base-uri 'none'; form-action 'none'";
 
+// 켜진 뒤에 브리지 코드가 바뀌었나(git pull 등) — 바뀌었으면 다시 켜야 새 기능이 반영된다
+const BOOT = Date.now();
+let codeCheck = { at: 0, changed: false };
+export function codeChangedSinceStart() {
+  if (Date.now() - codeCheck.at < 5000) return codeCheck.changed;
+  let changed = false;
+  const walk = (d) => {
+    for (const e of fs.readdirSync(d, { withFileTypes: true })) {
+      if (changed) return;
+      const p = path.join(d, e.name);
+      if (e.isDirectory()) walk(p);
+      else if (e.name.endsWith('.mjs') && fs.statSync(p).mtimeMs > BOOT + 1000) changed = true;
+    }
+  };
+  try { walk(path.join(ROOT, 'bridge')); } catch { /* 못 읽으면 바뀌지 않은 것으로 */ }
+  codeCheck = { at: Date.now(), changed };
+  return changed;
+}
+
 function listWeb() {
   const out = new Map();
   const walk = (d) => {
@@ -155,7 +174,7 @@ export function createApp(cfgIn) {
     const host = String(req.headers.host || '').toLowerCase();
     const localBrowser = !shared && isLoopback(req) && (host === `127.0.0.1:${cfg.port}` || host === `localhost:${cfg.port}`);
 
-    if (url.pathname === '/api/health') return send(res, 200, { ok: true, app: APP, version: VERSION, demo: !!cfg.demo });
+    if (url.pathname === '/api/health') return send(res, 200, { ok: true, app: APP, version: VERSION, demo: !!cfg.demo, restartNeeded: codeChangedSinceStart(), busy: !!runner.current });
     if (url.pathname === '/api/config') return send(res, 200, { lang: cfg.lang || 'ko' });
     if (url.pathname === '/api/login' && method === 'POST') {
       const b = await readBody(req);
@@ -216,7 +235,7 @@ export function createApp(cfgIn) {
       if (!info.claude?.ok) info.claude = claudeVersion(cfg); // 못 찾았으면 매번 다시 찾는다
       const cur = runner.current ? store.jobs.get(runner.current.jobId) : null;
       return send(res, 200, {
-        app: APP, version: VERSION, demo: !!cfg.demo, dataDir: paths.root, configFile: cfg.configFile, uptimeSec: Math.round((Date.now() - started) / 1000),
+        app: APP, version: VERSION, demo: !!cfg.demo, restartNeeded: codeChangedSinceStart(), dataDir: paths.root, configFile: cfg.configFile, uptimeSec: Math.round((Date.now() - started) / 1000),
         claude: { ...info.claude, longToken: !!readLongToken(cfg) },
         agents: { slideSvg: slideSvgState(cfg), cardnews: cardnewsState(cfg) },
         n8n: { baseUrl: cfg.n8n.baseUrl, reachable: await n8nReachable(), lastRequestFromDocker: info.lastDocker },

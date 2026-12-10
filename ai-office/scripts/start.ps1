@@ -4,6 +4,12 @@ param([switch]$NoBrowser)
 
 if (-not (Test-Cmd 'node')) { Write-Bad 'Node.js 가 없습니다. SETUP-AI-OFFICE.bat 을 먼저 실행하세요.'; exit 1 }
 $port = Get-Port
+# 예전 상태로 켜져 있으면(새 기능을 받은 뒤 다시 안 켬) 하던 일이 없을 때 다시 켠다
+try { $h = Invoke-RestMethod -Uri "http://127.0.0.1:$port/api/health" -TimeoutSec 3 } catch { $h = $null }
+if ($h -and $h.app -eq 'ai-office' -and $h.restartNeeded) {
+  if ($h.busy) { Write-Warn2 '새 기능이 있지만 지금 작업 중이라 그대로 둡니다. 작업이 끝나면 RESTART-AI-OFFICE.bat 을 실행하세요.' }
+  else { Write-Warn2 '새 기능을 반영하려고 AI 사무실을 다시 켭니다'; & (Join-Path $PSScriptRoot 'stop.ps1') }
+}
 if (-not (Test-Health $port)) {
   $logDir = Join-Path (Get-DataDir) 'logs'
   New-Item -ItemType Directory -Force -Path $logDir | Out-Null

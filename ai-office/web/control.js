@@ -254,6 +254,11 @@
     try {
       const s = await api("GET", "/api/status");
       S.status = s;
+      const rn = $("restart-note");
+      rn.hidden = !s.restartNeeded;
+      rn.textContent = S.me?.local
+        ? "새 기능을 받아 두었지만 AI 사무실이 아직 예전 상태로 켜져 있습니다 — RESTART-AI-OFFICE.bat 을 더블클릭해 다시 켜 주세요."
+        : "사무실 PC 에서 AI 사무실을 다시 켜야 새 기능이 반영됩니다 — 관리자에게 알려 주세요.";
       $("demo-chip").hidden = !s.demo;
       const rows = [
         ["실행 모드", s.demo ? ["warn", "데모 — 가짜 Claude 로 화면과 흐름만 시험합니다"] : ["ok", "실제 업무 모드"]],
