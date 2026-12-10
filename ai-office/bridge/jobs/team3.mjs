@@ -49,6 +49,8 @@ function git(cwd, args, timeoutMin = 5) {
 }
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 
+const N8N_DOWN = 'n8n 이 꺼져 있어 인스타그램에 올리지 못했습니다 — Docker Desktop 을 켜고 http://localhost:5678 이 열리는지 확인한 뒤 [다시 요청]을 누르세요. (사진은 그대로라 다시 요청하면 이어서 올립니다)';
+
 export const team3Jobs = [
   {
     type: 'trend.research',
@@ -150,6 +152,10 @@ export const team3Jobs = [
         return { summary: '(데모) 인스타그램 게시를 흉내 냈습니다 — 실제로 올리지 않았습니다', result: { slug, permalink: null } };
       }
       if (!ctx.cfg.instagram?.enabled || !hook) throw new Error('인스타그램 미연동 — config.json 의 instagram.enabled 와 n8n.webhooks.instagramPublish 를 먼저 설정하세요');
+      // 먼저 n8n 이 켜져 있는지 본다(꺼져 있으면 사진을 올리기 전에 바로 알린다)
+      ctx.act({ k: 'fetch', a: 'n8n 켜짐 확인' });
+      const n8nUp = await fetch(new URL('/healthz', hook), { signal: AbortSignal.timeout(5000) }).then((r) => r.ok).catch(() => false);
+      if (!n8nUp) throw new Error(N8N_DOWN);
       requireAgent(cardnewsState(ctx.cfg), ctx.cfg);
       const repo = ctx.cfg.agents.cardnews;
       const branch = `cardnews/${slug}`;
@@ -199,7 +205,7 @@ export const team3Jobs = [
         const t = await res.text();
         try { body = JSON.parse(t); } catch { body = { ok: false, error: t.slice(0, 300) }; }
         if (!res.ok && body.ok !== false) body = { ok: false, error: `HTTP ${res.status} ${t.slice(0, 200)}` };
-      } catch (e) { throw new Error(`n8n 인스타그램 흐름에 닿지 못했습니다: ${e.message}`); }
+      } catch (e) { throw new Error(/fetch failed|ECONNREFUSED|ENOTFOUND/i.test(String(e.message)) ? N8N_DOWN : `n8n 인스타그램 흐름에 닿지 못했습니다: ${e.message}`); }
       if (!body?.ok || !body.permalink) throw new Error(`인스타그램 게시 실패: ${body?.error || JSON.stringify(body).slice(0, 300)}`);
       return { summary: `인스타그램에 게시했습니다(${urls.length}장): ${body.permalink}`, outputs: [igDir], result: { slug, permalink: body.permalink, id: body.id, images: urls.length, dropped: info.dropped } };
     },
