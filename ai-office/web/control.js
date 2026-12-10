@@ -347,7 +347,21 @@
     try { tab = localStorage.getItem(TAB_KEY) || tab; } catch { /* 기본값 */ }
     const tabs = ["approvals", "request", "jobs", "status", ...(S.me.role === "admin" ? ["people"] : []), ...(!S.me.local ? ["account"] : [])];
     showTab(tabs.includes(tab) ? tab : "approvals");
-    const tick = async () => { if (document.hidden) return; try { await Promise.all([loadApprovals(), loadJobs()]); } catch (e) { flash(e.message, true); } };
+    // 4초마다 새로 받기. 한두 번 연결이 끊기는 건(PC 가 바쁠 때 등) 조용히 다시 시도하고, 계속 끊길 때만 알린다
+    let fails = 0;
+    const tick = async () => {
+      if (document.hidden) return;
+      try {
+        await Promise.all([loadApprovals(), loadJobs()]);
+        if (fails >= 3) flash("AI 사무실과 다시 연결됐습니다");
+        fails = 0;
+      } catch (e) {
+        const network = e instanceof TypeError; // "Failed to fetch" = 응답을 못 받음
+        if (!network) { flash(e.message, true); return; }
+        fails += 1;
+        if (fails === 3) flash(S.me?.local ? "AI 사무실과 연결이 끊겼습니다 — 꺼졌으면 START-AI-OFFICE.bat 을 실행하세요. 다시 연결되면 저절로 돌아옵니다." : "AI 사무실과 연결이 끊겼습니다 — 사무실 PC 가 켜져 있는지 확인해 주세요. 다시 연결되면 저절로 돌아옵니다.", true);
+      }
+    };
     await tick();
     setInterval(tick, 4000);
     setInterval(() => { if (!document.hidden && !$("tab-status").hidden) loadStatus(); }, 30000);

@@ -349,6 +349,8 @@ export function createApp(cfgIn) {
   }
   const server = http.createServer((req, res) => handle(req, res, false));
   const sharedServers = shareBinds.map((bind) => Object.assign(http.createServer((req, res) => handle(req, res, true)), { bind }));
+  // 화면이 4초마다 묻는다 → 연결 유지 시간을 넉넉히(기본 5초면 끊기는 순간과 겹쳐 "Failed to fetch" 가 가끔 난다)
+  for (const s of [server, ...sharedServers]) { s.keepAliveTimeout = 65000; s.headersTimeout = 66000; }
 
   app.sharedServers = sharedServers;
   app.remoteServer = sharedServers[0] || null; // 예전 이름(시험 호환)
