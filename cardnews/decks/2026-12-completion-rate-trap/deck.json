@@ -1,0 +1,159 @@
+{
+  "slug": "2026-12-completion-rate-trap",
+  "title": "'수료율 100%'의 함정",
+  "topic": "'수료율 100%'의 함정: 우리 회사 교육은 정말 체화되고 있나?",
+  "audience": "교육 성과를 보고·관리하는 HRD 담당자",
+  "sources": [
+    { "claim": "교육 효과 4단계(반응·학습·행동·결과)", "source": "Kirkpatrick 4단계 평가 모델" }
+  ],
+  "caption": {
+    "body": [
+      "수료율 100%, 우리 회사 교육은 정말 체화되고 있을까요?",
+      "",
+      "교육의 성과는 끝까지 들었는지가 아니라,",
+      "교육 후 현업에서 무엇이 달라졌는지에서 드러납니다.",
+      "",
+      "카드뉴스로 정리한, 수료율 대신 봐야 할 5가지 신호입니다.",
+      "",
+      "01 현업 적용률 — 배운 것을 실제로 쓰고 있는가",
+      "02 행동 변화 — 교육 전후로 무엇이 달라졌는가",
+      "03 측정 단계 — 반응·만족에서 멈추지 않았는가",
+      "04 전이 환경 — 현업 적용을 돕는 환경이 있는가",
+      "05 체화 설계 — 교육이 현업까지 이어지게 설계했는가",
+      "",
+      "10번째 장의 셀프 점검으로 우리 회사 교육도 확인해 보세요.",
+      "",
+      "수료율을 넘어 체화되는 교육이 필요하시다면 인싸이트러닝이 함께합니다.",
+      "문의는 프로필 링크에서 남겨 주세요."
+    ],
+    "hashtags": [
+      "기업교육",
+      "HRD",
+      "교육성과",
+      "교육효과측정",
+      "수료율",
+      "현업적용",
+      "교육체화",
+      "러닝트랜스퍼",
+      "커크패트릭",
+      "인사담당자",
+      "교육담당자",
+      "인싸이트러닝"
+    ]
+  },
+  "cards": [
+    {
+      "template": "cn-cover", "name": "cover",
+      "pill": "HRD 담당자 필독",
+      "title": ["수료율 100%의", "함정"],
+      "subtitle": "교육은 정말 체화되고 있나요",
+      "photo": { "file": "cover.jpg", "unsplash": "w4j16upQBqE", "query": "diverse business team training workshop office", "page": "https://unsplash.com/photos/business-people-attending-a-presentation-in-a-modern-office-w4j16upQBqE", "alt": "교육장에서 함께 교육받는 직장인들" }
+    },
+    {
+      "template": "cn-intro", "name": "intro",
+      "eyebrow": "교육 성과 다시 보기",
+      "title": ["수료율이", "말해주지 않는 것"],
+      "point": "끝난 교육이 아니라 남은 교육을 봅니다",
+      "photo": { "file": "intro.jpg", "unsplash": "3nROCRjZiFQ", "query": "empty modern office meeting room ceiling wall", "page": "https://unsplash.com/photos/empty-office-room-3nROCRjZiFQ", "alt": "천장과 벽이 보이는 현대적인 회의실" }
+    },
+    {
+      "template": "cn-compare", "name": "before-after",
+      "kicker": "WHAT WE MISS",
+      "title": ["수료율로는", "보이지 않습니다"],
+      "rows": [
+        { "before": ["교육을", "끝까지 들었다"], "after": ["현업에서", "실제로 쓴다"] },
+        { "before": ["만족도", "설문으로 평가"], "after": ["행동 변화로", "확인"] },
+        { "before": ["교육이 끝나면", "거기서 종료"], "after": ["현업 적용까지", "이어서 추적"] },
+        { "before": ["담당자가", "혼자 관리"], "after": ["리더·조직이", "함께 관리"] }
+      ]
+    },
+    {
+      "template": "cn-summary", "name": "five-signals", "label": "한눈에 보기",
+      "kicker": "5 SIGNALS",
+      "title": ["수료율 대신", "봐야 할 5가지"],
+      "rows": [
+        { "title": "현업 적용률", "desc": "배운 것을 실제로 쓰고 있는가" },
+        { "title": "행동 변화", "desc": "교육 전후로 무엇이 달라졌는가" },
+        { "title": "측정 단계", "desc": "반응·만족에서 멈추지 않았는가" },
+        { "title": "전이 환경", "desc": "현업 적용을 돕는 환경이 있는가" },
+        { "title": "체화 설계", "desc": "교육이 현업까지 이어지게 설계했는가" }
+      ]
+    },
+    {
+      "template": "cn-feature", "name": "signal1-application", "label": "SIGNAL 01",
+      "kicker": "SIGNAL 01",
+      "title": ["수료가 아니라", "*현업 적용*입니다"],
+      "desc": ["교육이 끝난 뒤 배운 것을", "현업에서 쓰는지 확인합니다"],
+      "photo": { "file": "application.jpg", "unsplash": "1x9j5WObQB8", "query": "employee focused working at desk laptop office", "page": "https://unsplash.com/photos/a-man-sitting-at-a-desk-working-on-a-laptop-1x9j5WObQB8", "alt": "책상에서 업무에 집중하는 직원" }
+    },
+    {
+      "template": "cn-story", "name": "signal2-behavior", "label": "SIGNAL 02",
+      "eyebrow": "SIGNAL 02",
+      "title": "교육 후, 행동이 바뀌었나",
+      "body": "수료 여부만으로는 교육 효과를 알 수 없습니다. 교육 전후 현업에서 행동이 어떻게 달라졌는지 관찰하고 기록할 때, 교육이 체화되고 있는지 비로소 보입니다.",
+      "photo": { "file": "behavior.jpg", "unsplash": "zQXdDfmkevA", "query": "two coworkers reviewing work together office", "page": "https://unsplash.com/photos/two-colleagues-reviewing-documents-at-an-office-desk-zQXdDfmkevA", "alt": "현업에서 함께 일을 살펴보는 두 동료" }
+    },
+    {
+      "template": "cn-grid", "name": "signal3-levels", "label": "SIGNAL 03",
+      "kicker": "SIGNAL 03",
+      "title": ["측정은", "4단계로 봅니다"],
+      "sub": "Kirkpatrick 4단계 평가 모델",
+      "tiles": [
+        { "title": "반응", "desc": "교육에 만족했는가" },
+        { "title": "학습", "desc": "지식·기술을 익혔는가" },
+        { "title": "행동", "desc": "현업 행동이 바뀌었는가", "point": true },
+        { "title": "결과", "desc": "조직 성과로 이어졌는가", "point": true }
+      ],
+      "note": "수료율은 **반응** 단계에 머뭅니다"
+    },
+    {
+      "template": "cn-split", "name": "signal4-transfer", "label": "SIGNAL 04",
+      "kicker": "SIGNAL 04",
+      "title": ["적용을 돕는", "*전이 환경*을 만듭니다"],
+      "checks": [
+        "리더가 현업 적용을 함께 챙깁니다",
+        "배운 것을 쓸 업무 기회를 줍니다",
+        "사후 점검으로 적용을 이어갑니다"
+      ],
+      "photo": { "file": "transfer.jpg", "unsplash": "4Rvy2Nz6RyE", "query": "team leader supporting team members meeting office", "page": "https://unsplash.com/photos/two-smiling-men-discussing-documents-at-an-office-desk-4Rvy2Nz6RyE", "alt": "책상에서 문서를 보며 대화하는 리더와 팀원" }
+    },
+    {
+      "template": "cn-steps", "name": "signal5-design", "label": "SIGNAL 05",
+      "kicker": "SIGNAL 05",
+      "title": ["체화까지", "이어지게 설계합니다"],
+      "steps": [
+        { "label": "STEP 1 · 사전", "title": "사전 학습", "desc": "핵심 개념을 미리 익히고 참여합니다" },
+        { "label": "STEP 2 · 실습", "title": "실습·토론", "desc": "현업 과제를 직접 다루며 익힙니다", "point": true },
+        { "label": "STEP 3 · 적용", "title": "현업 적용", "desc": "배운 것을 실제 업무에 적용합니다" },
+        { "label": "STEP 4 · 점검", "title": "사후 점검", "desc": "적용 결과를 돌아보고 이어갑니다" }
+      ]
+    },
+    {
+      "template": "cn-checklist", "name": "self-check", "label": "셀프 점검",
+      "title": "우리 회사 교육, 점검해 보세요",
+      "items": [
+        { "num": "Q1", "title": "수료율만 보고 있나요?", "desc": ["수료율 100%가 곧 교육 효과를", "뜻하지는 않습니다"] },
+        { "num": "Q2", "title": "현업 적용을 확인하나요?", "desc": ["교육이 끝난 뒤 행동이 바뀌는지", "보는 장치가 필요합니다"] },
+        { "num": "Q3", "title": "리더가 함께 챙기나요?", "desc": ["체화는 현업에서 리더가", "함께 이어갈 때 오래 남습니다"] }
+      ]
+    },
+    {
+      "template": "cn-faq", "name": "faq",
+      "title": ["HRD 담당자가 자주", "묻는 질문"],
+      "question": ["수료율 말고 무엇을", "성과로 봐야 하나요?"],
+      "answer": ["현업 적용률과 행동 변화를", "교육 성과로 함께 봅니다"],
+      "photo": { "file": "faq.jpg", "unsplash": "YuO3d4XS6yw", "query": "two colleagues discussing data laptop office", "page": "https://unsplash.com/photos/a-man-and-a-woman-sitting-at-a-table-looking-at-a-laptop-YuO3d4XS6yw", "alt": "노트북을 보며 대화하는 두 동료" }
+    },
+    {
+      "template": "cn-statement", "name": "statement",
+      "title": ["수료가 아니라", "체화가", "*교육의 성과*입니다"],
+      "desc": ["수료율이 아니라 현업 변화로", "교육을 증명합니다"]
+    },
+    {
+      "template": "cn-closing", "name": "closing",
+      "lead": ["교육이 체화되는", "성과를 원하신다면"],
+      "title": "인싸이트러닝이 함께합니다",
+      "photo": { "file": "closing.jpg", "unsplash": "8SUF4_U1V0U", "query": "modern office building glass facade sky", "page": "https://unsplash.com/photos/modern-glass-buildings-against-a-bright-sky-8SUF4_U1V0U", "alt": "맑은 하늘을 배경으로 한 유리 외벽 건물" }
+    }
+  ]
+}
