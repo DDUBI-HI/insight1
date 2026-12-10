@@ -22,10 +22,12 @@ import { Auth, ROLES, clearCookie, sessionCookie } from './auth.mjs';
 import { startWatch } from './watch.mjs';
 import { currentDeck } from './jobs/team2.mjs';
 import { claudeVersion, readLongToken } from './claude.mjs';
-import { ID_RE, InputError, isInside } from './util.mjs';
+import { ID_RE, InputError, isInside, newId, safeName, today } from './util.mjs';
 
 const WEB = path.join(ROOT, 'web');
 const MIME = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.css': 'text/css; charset=utf-8', '.webp': 'image/webp', '.png': 'image/png', '.svg': 'image/svg+xml', '.json': 'application/json; charset=utf-8', '.ico': 'image/x-icon', '.txt': 'text/plain; charset=utf-8' };
+// 업무 패널로 올릴 수 있는 파일 — 확장자와 파일 앞부분(형식 표시)을 같이 본다
+const UPLOAD_EXTS = { '.pptx': 'PK', '.docx': 'PK', '.pdf': '%PDF', '.ppt': '\xD0\xCF\x11\xE0', '.doc': '\xD0\xCF\x11\xE0', '.txt': '', '.md': '' };
 const CSP = "default-src 'self'; img-src 'self' data: blob:; style-src 'self' 'unsafe-inline'; script-src 'self'; connect-src 'self'; frame-ancestors 'none'; base-uri 'none'; form-action 'none'";
 
 function listWeb() {
@@ -104,13 +106,47 @@ export function createApp(cfgIn) {
     return o;
   }
 
+  const fileRoots = () => [paths.root, cfg.agents?.slideSvg, cfg.agents?.cardnews].filter(Boolean);
   function openPath(p) {
-    const allowed = [paths.root, cfg.agents?.slideSvg, cfg.agents?.cardnews].filter(Boolean);
-    if (!p || !allowed.some((r) => isInside(r, p)) || !fs.existsSync(p)) throw new InputError('열 수 없는 경로입니다');
+    if (!p || !fileRoots().some((r) => isInside(r, p)) || !fs.existsSync(p)) throw new InputError('열 수 없는 경로입니다');
     if (!IS_WIN) return { opened: false, path: p };
     const isFile = fs.statSync(p).isFile();
     spawn('explorer.exe', isFile ? [`/select,${p}`] : [p], { detached: true, stdio: 'ignore', windowsHide: false }).unref();
     return { opened: true, path: p };
+  }
+
+  /** 업무 패널에서 올린 파일을 <dataDir>/uploads/<날짜>/ 에 새 이름으로 저장(덮어쓰기 없음) */
+  async function saveUpload(req, rawName) {
+    const base = path.basename(String(rawName || '').replace(/\\/g, '/'));
+    const ext = path.extname(base).toLowerCase();
+    if (!Object.hasOwn(UPLOAD_EXTS, ext)) throw new InputError(`올릴 수 있는 파일: ${Object.keys(UPLOAD_EXTS).join(' ')}`);
+    const mb = Number(cfg.limits?.uploadMB) || 200;
+    const max = mb * 1024 * 1024;
+    if (Number(req.headers['content-length'] || 0) > max) throw new InputError(`파일이 너무 큽니다 (최대 ${mb}MB)`);
+    const dir = path.join(paths.uploads, today());
+    fs.mkdirSync(dir, { recursive: true });
+    const dest = path.join(dir, `${newId('U')}_${safeName(path.basename(base, path.extname(base)), 60)}${ext}`);
+    const tmp = `${dest}.part`;
+    const fh = await fs.promises.open(tmp, 'wx');
+    let size = 0; let head = Buffer.alloc(0);
+    try {
+      for await (const c of req) {
+        size += c.length;
+        if (size > max) throw new InputError(`파일이 너무 큽니다 (최대 ${mb}MB)`);
+        if (head.length < 8) head = Buffer.concat([head, c]).subarray(0, 8);
+        await fh.write(c);
+      }
+      await fh.close();
+      const magic = UPLOAD_EXTS[ext];
+      if (!size) throw new InputError('빈 파일입니다');
+      if (magic && head.subarray(0, magic.length).toString('latin1') !== magic) throw new InputError(`${ext} 파일 형식이 아닙니다. 파일이 깨졌거나 확장자가 바뀌었는지 확인하세요`);
+    } catch (e) {
+      await fh.close().catch(() => {});
+      fs.rmSync(tmp, { force: true });
+      throw e;
+    }
+    fs.renameSync(tmp, dest);
+    return { path: dest, name: base, size };
   }
 
   async function api(req, res, url, shared) {
@@ -188,8 +224,9 @@ export function createApp(cfgIn) {
         instagram: { enabled: !!cfg.instagram?.enabled && !!cfg.n8n.webhooks?.instagramPublish },
         queue: { running: cur ? publicJob(cur) : null, queued: runner.queued().length },
         inputRoots: cfg.inputRoots,
+        uploadMB: Number(cfg.limits?.uploadMB) || 200,
         schedule: (cfg.schedule || []).filter((s) => s && s.enabled !== false).map((s) => ({ type: s.type, days: s.days, time: s.time })),
-        watch: (Array.isArray(cfg.watch) ? cfg.watch : []).filter((w) => w && w.folder).map((w) => ({ folder: w.folder, type: w.type, enabled: w.enabled !== false, exists: fs.existsSync(w.folder), last: app.watch?.status?.[w.folder] || null })),
+        watch: (app.watch?.list || (Array.isArray(cfg.watch) ? cfg.watch : [])).filter((w) => w && w.folder).map((w) => ({ folder: w.folder, type: w.type, enabled: w.enabled !== false, exists: fs.existsSync(w.folder), last: app.watch?.status?.[w.folder] || null })),
         share: { enabled: !!share, urls: shareBinds.map((b) => `http://${b}:${cfg.port}/`), names: share?.hosts || [], listening: sharedServers.map((x) => ({ bind: x.bind, ok: !!x.listening })), users: auth.list().filter((u) => !u.disabled).length },
         me: { name: who.name, role: who.role, local: !!who.local },
         instructorDeck: (() => { const d = currentDeck(cfg, paths); return { path: d, exists: !!d && fs.existsSync(d) }; })(),
@@ -238,6 +275,24 @@ export function createApp(cfgIn) {
       if (!f || !/\.png$/i.test(f) || !isInside(paths.root, f) || !fs.existsSync(f)) return send(res, 404, { error: '그림이 없습니다' });
       res.writeHead(200, { 'content-type': 'image/png', 'cache-control': 'no-store', 'x-content-type-options': 'nosniff' });
       return res.end(fs.readFileSync(f));
+    }
+    if (url.pathname === '/api/upload' && method === 'POST') {
+      const r = await saveUpload(req, url.searchParams.get('name'));
+      store.event('chief', 'text', `파일 받음: ${r.name} (${who.name})`);
+      return send(res, 201, r);
+    }
+    if (url.pathname === '/api/download' && method === 'GET') {
+      // 작업 결과·승인 파일만, 허용된 폴더 안의 것만 내려보낸다(공유 주소로 들어온 사람도 결과를 받을 수 있게)
+      const idx = Number(url.searchParams.get('index')) || 0;
+      const jid = String(url.searchParams.get('jobId') || ''); const aid = String(url.searchParams.get('approvalId') || '');
+      const f = ID_RE.test(jid) ? store.jobs.get(jid)?.outputs?.[idx] : ID_RE.test(aid) ? store.approvals.get(aid)?.files?.[idx] : null;
+      if (!f || !fileRoots().some((r) => isInside(r, f)) || !fs.existsSync(f) || !fs.statSync(f).isFile()) return send(res, 404, { error: '파일이 없습니다' });
+      const name = path.basename(f);
+      res.writeHead(200, {
+        'content-type': 'application/octet-stream', 'content-length': fs.statSync(f).size, 'cache-control': 'no-store', 'x-content-type-options': 'nosniff',
+        'content-disposition': `attachment; filename="download${path.extname(name).replace(/[^.\w]/g, '')}"; filename*=UTF-8''${encodeURIComponent(name).replace(/['()*]/g, (c) => `%${c.charCodeAt(0).toString(16).toUpperCase()}`)}`,
+      });
+      return fs.createReadStream(f).pipe(res);
     }
     if (url.pathname === '/api/open' && method === 'POST') {
       if (!who.local) return send(res, 403, { error: '파일 열기는 사무실 PC 에서만 됩니다' });

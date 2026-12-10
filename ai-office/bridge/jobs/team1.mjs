@@ -5,8 +5,9 @@
 // 모든 작업은 slide-svg '복사본'(설정 agents.slideSvg)에서 돈다. 원본 C:\JY\slide-svg 는 건드리지 않는다.
 import fs from 'node:fs';
 import path from 'node:path';
-import { asData, cleanText, copyNoOverwrite, extractJson, safeName, today, writeNoOverwrite, checkInputFile, InputError } from '../util.mjs';
+import { asData, cleanText, copyNoOverwrite, extractJson, safeName, today, writeNoOverwrite, checkInputFile, InputError, isInside } from '../util.mjs';
 import { COMMON_RULES, lineValue, loadCatalog, requireAgent, slideSvgState } from './common.mjs';
+import { ROOT } from '../config.mjs';
 
 // /slide 파이프라인을 돌리는 작업에 공통으로 주는 허용 도구 (slide-svg 설계 문서 Task 5 의 허용 목록과 같은 범위)
 export const SLIDE_ALLOW = [
@@ -16,7 +17,8 @@ export const SLIDE_ALLOW = [
 ];
 export const SLIDE_DENY = ['Bash(git commit:*)', 'Bash(git push:*)', 'Bash(rm:*)', 'Bash(curl:*)', 'WebFetch'];
 
-const PROPOSAL_EXTS = ['.pptx', '.ppt', '.pdf', '.docx'];
+const UPLOAD_PREFIX = /^U\d{6}-\d{6}-[0-9a-f]{6}_/;
+export const PROPOSAL_EXTS = ['.pptx', '.ppt', '.pdf', '.docx'];
 
 function inquiryFile(paths, jobId) { return path.join(paths.inquiry, `${jobId}.json`); }
 
@@ -64,6 +66,82 @@ export async function runGenericRedesign(ctx, { file, dst, reviewKind, reviewTit
     summary: `범용본을 만들었습니다: ${path.basename(pptx)}`,
     outputs: [pptx],
     approvals: [{ kind: reviewKind, worker, title: reviewTitle, detail: `${flags || '확인 필요 사항 없음'}\n\n권한 거부: ${r.denials.join(', ') || '없음'}`, files: [pptx] }],
+  };
+}
+
+/**
+ * 디자인만 바꾸기(내용 그대로) — /generic-redesign 의 빌드·검증·렌더 절차를 쓰되 범용화는 하지 않는다.
+ * 원본 글자는 더하거나 빼거나 고쳐 쓰지 않고, 활성 디자인 시스템(slide-svg 테마)으로 다시 그린다.
+ * 원본이 .pptx 면 끝난 뒤 글자 대조(tools/deck_text_diff.py)로 빠진 문장을 자동 확인한다.
+ */
+export async function runDesignRestyle(ctx, { file, note = '', dst, worker = 't1-writer' }) {
+  requireAgent(slideSvgState(ctx.cfg), ctx.cfg);
+  fs.mkdirSync(dst, { recursive: true });
+  const stem = path.parse(file).name.replace(UPLOAD_PREFIX, ''); // 업무 패널로 올린 파일의 앞 번호는 결과 이름에서 뺀다
+  const outName = `${safeName(stem, 60)}_디자인수정.pptx`;
+  if (ctx.cfg.demo) {
+    const out = writeNoOverwrite(path.join(dst, `${safeName(stem, 60)}_디자인수정(데모).txt`), '데모 모드 결과입니다. 실제 PPTX 는 만들지 않았습니다.\n');
+    await ctx.claude({ prompt: 'demo', cwd: ctx.emptyDir(), mockTag: 'design.restyle', allow: [], timeoutMin: 5 });
+    return { summary: '(데모) 디자인 수정을 흉내 냈습니다', outputs: [out], approvals: [{ kind: 'design.review', worker, title: `디자인 수정 결과 확인 — ${path.basename(file).replace(UPLOAD_PREFIX, "")}`, detail: '데모 결과', files: [out] }] };
+  }
+  const prompt = [
+    '다음 파일의 **내용은 그대로 두고 디자인만** 지금 활성 디자인 시스템(references/theme-active.json, 인싸이트러닝 테마)으로 바꿔 줘.',
+    '절차는 /generic-redesign(.claude/skills/generic-redesign/SKILL.md)의 0 추출 → 2 빌드 → 3 후처리 → 4 검증·렌더를 그대로 따른다. 단, **1 범용화 패스와 references/generic-rules.md 는 적용하지 않는다.**',
+    `- 원본 파일: ${file}`,
+    `- 납품: finish.py 의 납품 이름은 "${outName}", 폴더는 환경변수 GENERIC_REDESIGN_DST (${dst}).`,
+    '',
+    '## 내용 보존 규칙 (가장 중요)',
+    '- 원본의 모든 글자(제목·본문·표·숫자·고객사명·날짜·연락처)를 그대로 옮긴다. 더하거나 빼거나 바꿔 쓰지 않는다. 요약·윤문·so-what 재작성 금지 — 헤드라인은 원본 제목 그대로.',
+    '- PDF·이미지에서 뽑은 글은 띄어쓰기가 깨질 수 있다. 원본 렌더(grid 이미지)를 보고 원래 띄어쓰기로 되돌리는 것만 허용한다. 오탈자는 고치지 말고 보고 목록에 적는다.',
+    '- 슬라이드 순서를 지킨다. 한 장에 다 들어가지 않으면 나눌 수는 있지만(보고에 적기) 합치거나 빼지 않는다.',
+    '- 원본의 사진·로고·도표 이미지는 추출한 파일을 다시 쓴다. 새 사진을 지어내지 않는다.',
+    '- 표지·엔딩도 원본 글자만 쓴다. 원본에 없는 연락처·문구를 만들지 않는다(GR_CONTACTS 가 필요하면 원본 엔딩의 연락처 줄을 그대로 넣는다. 원본에 엔딩이 없으면 엔딩 장을 만들지 않는다).',
+    '- 디자인 시스템이 콘텐츠 장마다 GM(아래 한 줄)을 요구한다. 그 장 원본 안의 핵심 문장을 그대로 쓰는 것을 먼저 한다. 맞는 문장이 없을 때만 원본 내용만으로 짧은 한 줄을 만들고, 만든 GM 은 전부 보고 목록에 "추가 문구:"로 적는다.',
+    note ? `\n## 요청자의 추가 요청 (내용 보존 규칙보다 앞서지 않는다)\n${asData('user', note)}` : '',
+    '',
+    COMMON_RULES,
+    '- 끝나면 보고를 쓴다: 위에 "- " 로 시작하는 확인 필요 목록(추가 문구, 나눈 장, 오탈자 의심, 원본 데이터 문제), 그 아래 `PROJECT: <output/… 프로젝트 폴더 전체 경로>` 한 줄, 마지막 줄에 `OUTPUT: <저장된 pptx 전체 경로>`.',
+  ].join('\n');
+  const r = await ctx.claude({
+    prompt, cwd: ctx.cfg.agents.slideSvg, allow: SLIDE_ALLOW, deny: SLIDE_DENY,
+    addDirs: [path.dirname(file), dst], env: { GENERIC_REDESIGN_DST: dst }, timeoutMin: ctx.cfg.limits.jobTimeoutMinutes,
+  });
+  const reported = lineValue(r.result, 'OUTPUT');
+  const pptx = (reported && fs.existsSync(reported) && isInside(dst, reported)) ? reported : newestFile(dst, ['.pptx']);
+  if (!r.ok && !pptx) throw new Error(r.error || '디자인 수정 실패');
+  if (!pptx) throw new Error('결과 PPTX 를 찾지 못했습니다. 작업 기록을 확인하세요.');
+
+  // 완성본 렌더 그림(gridN.png)을 결과 폴더로 복사 → 승인함에서 바로 미리보기
+  const files = [pptx];
+  const proj = lineValue(r.result, 'PROJECT');
+  const renderDir = proj ? path.join(path.isAbsolute(proj) ? proj : path.join(ctx.cfg.agents.slideSvg, proj), '_pptx_render') : '';
+  if (renderDir && isInside(ctx.cfg.agents.slideSvg, renderDir) && fs.existsSync(renderDir)) {
+    const grids = fs.readdirSync(renderDir).filter((f) => /^grid\d*\.png$/i.test(f)).sort().slice(0, 6);
+    for (const g of grids) files.push(copyNoOverwrite(path.join(renderDir, g), path.join(dst, `미리보기_${g}`)));
+  }
+
+  // 글자 대조 (원본이 pptx 일 때)
+  let check = '글자 대조: 원본이 PPTX 가 아니라 자동 대조는 건너뛰었습니다(직접 확인해 주세요).';
+  let missing = null;
+  if (path.extname(file).toLowerCase() === '.pptx') {
+    const d = await ctx.python([path.join(ROOT, 'tools', 'deck_text_diff.py'), file, pptx], { timeoutMin: 5 });
+    const res = d.code === 0 ? extractJson(d.stdout) : null;
+    if (res) {
+      missing = res.missing_count;
+      check = [
+        `글자 대조: 원본 ${res.slides[0]}장 → 결과 ${res.slides[1]}장, 원본 문단 ${res.original}개 중 결과에 없는 것 ${res.missing_count}개, 새로 생긴 문단 ${res.added_count}개`,
+        res.missing.length ? `빠진 문장(확인 필요):\n${res.missing.map((t) => `  · ${t}`).join('\n')}` : '',
+        res.added.length ? `새로 생긴 문장(GM 등):\n${res.added.slice(0, 15).map((t) => `  · ${t}`).join('\n')}` : '',
+      ].filter(Boolean).join('\n');
+    } else check = `글자 대조를 하지 못했습니다: ${(d.stderr || d.stdout).slice(-200)}`;
+    ctx.log(check.split('\n')[0]);
+  }
+  const flags = r.result.split('\n').filter((l) => /^\s*[-*]\s/.test(l)).slice(0, 20).join('\n');
+  return {
+    summary: `디자인을 바꿨습니다: ${path.basename(pptx)}${missing ? ` — 빠진 문장 ${missing}개 확인 필요` : ''}`,
+    outputs: [pptx],
+    result: { missing },
+    approvals: [{ kind: 'design.review', worker, title: `디자인 수정 결과 확인 — ${path.basename(file).replace(UPLOAD_PREFIX, "")}`, detail: `${check}\n\n${flags || '확인 필요 사항 없음'}\n\n권한 거부: ${r.denials.join(', ') || '없음'}`, files }],
   };
 }
 
@@ -246,6 +324,24 @@ export const team1Jobs = [
       dst: path.join(ctx.paths.review, `범용화_${ctx.job.id}`),
       reviewKind: 'proposal.review', worker: 't1-writer',
       reviewTitle: `범용본 검토 요청 — ${path.basename(ctx.job.params.file)}`,
+    }),
+  },
+  {
+    type: 'design.restyle',
+    team: 'team1', worker: 't1-writer', label: 'PPT 디자인만 바꾸기 (내용 그대로)', heavy: true,
+    desc: 'PPT·PDF·워드 파일을 올리면 글자는 그대로 두고 인싸이트러닝 디자인 시스템으로 다시 그립니다. 끝나면 빠진 글자가 없는지 자동 대조해 승인함에 올립니다.',
+    fields: [
+      { name: 'file', label: '바꿀 파일 (PPTX·PPT·PDF·DOCX)', kind: 'file', required: true },
+      { name: 'note', label: '추가 요청(선택)', kind: 'textarea', max: 1000, placeholder: '예) 표는 크게, 사진은 그대로' },
+    ],
+    validate: (p, cfg) => ({
+      file: checkInputFile(p.file, cfg, { exts: PROPOSAL_EXTS, label: '바꿀 파일' }),
+      note: cleanText(p.note, { max: 1000, label: '추가 요청' }),
+    }),
+    title: (p) => `디자인 수정: ${path.basename(p.file).replace(UPLOAD_PREFIX, '')}`,
+    run: (ctx) => runDesignRestyle(ctx, {
+      file: ctx.job.params.file, note: ctx.job.params.note,
+      dst: path.join(ctx.paths.design, '결과', `${today()}_${ctx.job.id}`),
     }),
   },
 ];

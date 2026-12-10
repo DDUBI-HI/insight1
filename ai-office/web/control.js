@@ -69,9 +69,27 @@
       flash(r.opened ? "탐색기에서 열었습니다" : `위치: ${r.path}`);
     } catch (e) { flash(e.message, true); }
   }
+  // 결과 파일 내려받기 — 토큰·로그인 확인값을 실어 받은 뒤 브라우저 저장
+  async function download(q, name) {
+    try {
+      const res = await fetch(`/api/download?${new URLSearchParams(q)}`, { headers: authHeaders(), cache: "no-store" });
+      if (!res.ok) throw new Error((await res.json().catch(() => ({}))).error || `오류 ${res.status}`);
+      const url = URL.createObjectURL(await res.blob());
+      const a = el("a", { href: url, download: name });
+      document.body.append(a); a.click(); a.remove();
+      setTimeout(() => URL.revokeObjectURL(url), 60000);
+    } catch (e) { flash(`내려받기 실패: ${e.message}`, true); }
+  }
   function fileList(files, mk) {
     if (!files?.length) return null;
-    return el("div", { class: "row" }, ...files.map((f, i) => el("button", { class: "btn link", type: "button", title: f, text: `📂 ${f.split(/[\\/]/).pop()}`, onclick: () => openFile(mk(i)) })));
+    const local = !!S.me?.local;
+    return el("div", { class: "files" }, ...files.map((f, i) => {
+      const name = f.split(/[\\/]/).pop();
+      return el("div", { class: "row" },
+        el("span", { class: "fname", title: f, text: name }),
+        el("button", { class: "btn small", type: "button", text: "내려받기", onclick: () => download(mk(i), name) }),
+        local ? el("button", { class: "btn link", type: "button", text: "폴더에서 보기", onclick: () => openFile(mk(i)) }) : null);
+    }));
   }
   // 승인함 미리보기 그림 — 토큰을 실어 받아 화면에 바로 보여 준다
   function previews(a) {
@@ -133,8 +151,29 @@
     const input = f.kind === "textarea"
       ? el("textarea", { id, name: f.name, rows: 5, maxlength: f.max || 8000, required: f.required, placeholder: f.placeholder })
       : el("input", { id, name: f.name, type: f.kind === "number" ? "number" : "text", maxlength: f.max || 400, required: f.required, placeholder: f.placeholder });
-    return el("div", { class: "form" }, el("label", { for: id, text: f.label + (f.required ? " *" : "") }), input,
-      f.kind === "file" ? el("small", { text: "파일을 Shift + 오른쪽 클릭 → '경로로 복사' 후 붙여 넣으세요. C:\\AI-OFFICE 안의 파일만 됩니다." }) : null);
+    if (f.kind !== "file") return el("div", { class: "form" }, el("label", { for: id, text: f.label + (f.required ? " *" : "") }), input);
+    // 파일: 내 컴퓨터에서 올리기(누구나) 또는 사무실 PC 의 경로 붙여 넣기
+    input.readOnly = !S.me?.local;
+    input.placeholder = S.me?.local ? "올리기 버튼을 누르거나, 사무실 PC 파일 경로를 붙여 넣으세요" : "오른쪽 '파일 올리기'를 눌러 고르세요";
+    const state = el("small", { class: "meta" });
+    const picker = el("input", { type: "file", hidden: true, accept: ".pptx,.ppt,.pdf,.docx,.doc,.txt,.md" });
+    picker.addEventListener("change", async () => {
+      const file = picker.files[0]; picker.value = "";
+      if (!file) return;
+      const max = (S.status?.uploadMB || 200) * 1024 * 1024;
+      if (file.size > max) { flash(`파일이 너무 큽니다 (최대 ${S.status?.uploadMB || 200}MB)`, true); return; }
+      state.textContent = `올리는 중… ${file.name}`;
+      try {
+        const res = await fetch(`/api/upload?name=${encodeURIComponent(file.name)}`, { method: "POST", headers: { ...authHeaders(), "content-type": "application/octet-stream" }, body: file });
+        const data = await res.json().catch(() => ({}));
+        if (!res.ok) throw new Error(data.error || `오류 ${res.status}`);
+        input.value = data.path; input.dataset.name = file.name;
+        state.textContent = `올렸습니다: ${file.name} (${Math.max(1, Math.round(file.size / 1024))}KB)`;
+      } catch (e) { state.textContent = ""; flash(`올리기 실패: ${e.message}`, true); }
+    });
+    return el("div", { class: "form" }, el("label", { for: id, text: f.label + (f.required ? " *" : "") }),
+      el("div", { class: "upload" }, input, el("button", { class: "btn soft", type: "button", text: "파일 올리기", onclick: () => picker.click() }), picker),
+      state);
   }
   function jobForm(t) {
     const form = el("form", { class: "form" }, ...t.fields.map(field), el("button", { class: "btn", type: "submit", text: t.fields.length ? "요청하기" : "지금 실행" }));
@@ -149,7 +188,7 @@
       try {
         const j = await api("POST", "/api/jobs", { type: t.type, params });
         flash(`접수했습니다 — ${j.title} (작업 현황에서 진행을 봅니다)`);
-        form.reset(); S.jobSig = ""; loadJobs();
+        form.reset(); for (const m of form.querySelectorAll(".form > small.meta")) m.textContent = ""; S.jobSig = ""; loadJobs();
       } catch (e) { flash(e.message, true); } finally { btn.disabled = false; }
     });
     return el("div", { class: "card" },
@@ -236,7 +275,7 @@
         ["파일을 받을 수 있는 폴더", ["ok", s.inputRoots.join(", ")]],
       ];
       $("status-rows").replaceChildren(...rows.map(([k, [kind, v]]) => el("tr", {}, el("th", { text: k }), stateCell(kind, v))));
-      const folders = [["inquiry", "교육문의"], ["review", "제안서 검토대기"], ["approved", "제안서 검토완료"], ["instructors", "강사관리"], ["instructorInbox", "신규 강사 프로필 넣는 곳"], ["trends", "트렌드"], ["cardnews", "카드뉴스"], ["reports", "보고서"], ["backups", "백업"]];
+      const folders = [["inquiry", "교육문의"], ["review", "제안서 검토대기"], ["approved", "제안서 검토완료"], ["instructors", "강사관리"], ["instructorInbox", "신규 강사 프로필 넣는 곳"], ["designInbox", "디자인 수정 넣는 곳"], ["design", "디자인 수정 결과"], ["trends", "트렌드"], ["cardnews", "카드뉴스"], ["reports", "보고서"], ["backups", "백업"]];
       if (s.share?.enabled) $("share-urls").textContent = `접속 주소(로그인 필요): ${s.share.urls.join("   ")}${s.share.names?.length ? `   · Tailscale 이름: ${s.share.names.map((n) => `http://${n}:${location.port || 8765}/`).join("  ")}` : ""}`;
       if (!S.me?.local) { $("folders").replaceChildren(el("p", { class: "meta", text: "폴더 열기는 사무실 PC 에서만 됩니다." })); return; }
       $("folders").replaceChildren(...folders.map(([key, label]) => el("button", { class: "btn ghost", type: "button", text: `📂 ${label}`, onclick: () => openFile({ folder: key }) })));

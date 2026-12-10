@@ -34,6 +34,7 @@ const RESULTS = {
   'chief.diagnose': () => '```json\n' + JSON.stringify({ cause: '(데모) 일시적인 문제로 보입니다.', steps: ['잠시 뒤 다시 요청하세요'], retry: true, owner: 'ai' }) + '\n```',
   'proposal.draft': () => '맞춤본 수정을 마쳤습니다. 표지·기획 배경·커리큘럼 3개 페이지를 고쳤습니다.\nCHANGES: 표지 대상 \'팀장 20명\' 반영 / 기획 배경에 성과 피드백 니즈 반영 / 커리큘럼 1on1 모듈 강조',
   'proposal.generic': () => '범용본을 만들었습니다. verify_deck PASS.',
+  'design.restyle': () => '디자인을 바꿨습니다. verify_deck PASS.\n- 추가 문구: (데모) 3쪽 GM 한 줄',
   'instructor.intake': () => '```json\n' + JSON.stringify({
     name: '홍길동', email: 'hong.sample@example.com', phone: '010-0000-0000', title: '리더십 전문 강사',
     fields: ['리더십', '코칭'], career: ['(예시) OO그룹 인재개발원 10년', '(예시) 코칭 전문 기업 대표'],

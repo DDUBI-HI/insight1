@@ -30,7 +30,9 @@ const DEFAULTS = {
   watch: [],
   n8n: { baseUrl: 'http://localhost:5678', webhooks: { events: '', instagramPublish: '' } },
   instagram: { enabled: false, maxImages: 10, size: '1080x1350' },
-  limits: { jobTimeoutMinutes: 90, lightJobTimeoutMinutes: 20 },
+  limits: { jobTimeoutMinutes: 90, lightJobTimeoutMinutes: 20, uploadMB: 200 },
+  // 디자인 수정 넣는 곳(<dataDir>/06_디자인수정/넣는곳) 감시 — 파일을 넣으면 '디자인만 바꾸기'를 자동 요청
+  designWatch: true,
   schedule: [],
   demo: false,
   lang: 'ko',
@@ -65,6 +67,8 @@ export function loadConfig(opts = {}) {
   // 감시 폴더와 강사풀 PPT 폴더의 파일도 받을 수 있게 한다
   for (const w of Array.isArray(cfg.watch) ? cfg.watch : []) if (w && w.folder) cfg.inputRoots.push(w.folder);
   if (cfg.instructorDeck) cfg.inputRoots.push(path.dirname(cfg.instructorDeck));
+  // 업무 패널로 올린 파일·디자인 수정 넣는 곳은 언제나 받을 수 있다
+  cfg.inputRoots.push(path.join(cfg.dataDir, 'uploads'), path.join(cfg.dataDir, '06_디자인수정'));
   cfg.inputRoots = [...new Set(cfg.inputRoots.map((p) => path.resolve(p)))];
   cfg.configFile = fs.existsSync(file) ? file : null;
   return cfg;
@@ -91,6 +95,9 @@ export function dataPaths(cfg) {
     content: path.join(d, '05_콘텐츠'),
     trends: path.join(d, '05_콘텐츠', '트렌드'),
     cardnews: path.join(d, '05_콘텐츠', '카드뉴스'),
+    design: path.join(d, '06_디자인수정'),
+    designInbox: path.join(d, '06_디자인수정', '넣는곳'),
+    uploads: path.join(d, 'uploads'),
   };
 }
 

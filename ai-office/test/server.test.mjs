@@ -259,3 +259,41 @@ test('사무실 공유(로그인): 계정·쿠키·CSRF·역할·기록, 공유 
     assert.ok(!usersTxt.includes(c1.json.password) && !usersTxt.includes('new-password-123'));
   } finally { sh.close(); a.server.close(); }
 });
+
+test('디자인만 바꾸기: 파일 올리기(형식 검사) → 작업(데모) → 승인함 → 결과 내려받기, 넣는 곳 감시', async () => {
+  const up = (name, body, headers = {}) => fetch(`${base}/api/upload?name=${encodeURIComponent(name)}`, { method: 'POST', headers: { ...H(), 'x-office-token': token, 'content-type': 'application/octet-stream', ...headers }, body });
+  assert.equal((await up('나쁜.exe', Buffer.from('MZ'))).status, 400, '허용 안 된 확장자');
+  const fake = await up('가짜.pptx', Buffer.from('not a zip'));
+  assert.equal(fake.status, 400, '확장자만 바꾼 파일'); assert.match((await fake.json()).error, /형식이 아닙니다/);
+  assert.equal((await up('빈.pdf', Buffer.alloc(0))).status, 400, '빈 파일');
+  assert.equal((await fetch(`${base}/api/upload?name=a.pdf`, { method: 'POST', headers: H(), body: Buffer.from('%PDF-1.4') })).status, 401, '토큰·로그인 없으면 못 올린다');
+  const ok = await up('../../고객사 제안서.pptx', Buffer.concat([Buffer.from('PK\x03\x04'), Buffer.alloc(100)]));
+  assert.equal(ok.status, 201);
+  const u = await ok.json();
+  assert.ok(u.path.startsWith(app.paths.uploads), '올린 파일은 uploads 폴더 안에만 저장');
+  assert.match(path.basename(u.path), /^U\d{6}-\d{6}-[0-9a-f]{6}_고객사 제안서\.pptx$/);
+  assert.equal(fs.readdirSync(path.dirname(u.path)).filter((f) => f.endsWith('.part')).length, 0);
+
+  const j = await call('POST', '/api/jobs', { type: 'design.restyle', params: { file: u.path, note: '표는 크게' } });
+  assert.equal(j.status, 201, j.text);
+  assert.equal(j.json.title, '디자인 수정: 고객사 제안서.pptx');
+  const done = await jobDone(j.json.id);
+  assert.equal(done.status, 'done', done.error);
+  assert.ok(done.outputs[0].startsWith(app.paths.design));
+  const ap = await approvalOf('design.review');
+  assert.match(ap.title, /디자인 수정 결과 확인/);
+
+  const dl = await fetch(`${base}/api/download?jobId=${j.json.id}&index=0`, { headers: { ...H(), 'x-office-token': token } });
+  assert.equal(dl.status, 200);
+  assert.match(dl.headers.get('content-disposition'), /^attachment; .*filename\*=UTF-8''/);
+  assert.equal(await dl.text(), fs.readFileSync(done.outputs[0], 'utf8'));
+  assert.equal((await fetch(`${base}/api/download?jobId=${j.json.id}&index=9`, { headers: { ...H(), 'x-office-token': token } })).status, 404);
+  assert.equal((await fetch(`${base}/api/download?jobId=../../x&index=0`, { headers: { ...H(), 'x-office-token': token } })).status, 404);
+
+  const { startWatch } = await import('../bridge/watch.mjs');
+  const w = startWatch(app);
+  try {
+    assert.ok(w.list.some((x) => x.builtin && x.type === 'design.restyle' && x.folder === app.paths.designInbox));
+    assert.ok(fs.existsSync(app.paths.designInbox));
+  } finally { w.stop(); }
+});

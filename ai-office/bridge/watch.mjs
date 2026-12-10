@@ -52,6 +52,11 @@ export function step(state, w, ignore = () => false) {
 
 export function startWatch({ cfg, paths, runner, store }) {
   const list = (Array.isArray(cfg.watch) ? cfg.watch : []).filter((w) => w && w.enabled !== false && w.folder && w.type);
+  // 기본 감시: 06_디자인수정\넣는곳 에 넣은 파일 → '디자인만 바꾸기'
+  if (cfg.designWatch !== false && paths.designInbox && !list.some((w) => path.resolve(w.folder) === path.resolve(paths.designInbox))) {
+    fs.mkdirSync(paths.designInbox, { recursive: true });
+    list.push({ folder: paths.designInbox, type: 'design.restyle', exts: ['.pptx', '.ppt', '.pdf', '.docx'], intervalSec: 60, builtin: true });
+  }
   if (!list.length) return null;
   const file = path.join(paths.run, 'watch-state.json');
   const state = readJsonSafe(file, {});

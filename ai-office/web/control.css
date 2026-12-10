@@ -73,3 +73,10 @@ textarea.note { width: 100%; min-height: 54px; padding: 8px; border: 1px solid v
 .form select { padding: 9px 10px; border: 1px solid var(--line); border-radius: 8px; font: inherit; background: #fff; }
 .user-row { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
 .user-row .name { font-weight: 700; min-width: 110px; }
+
+/* 파일 올리기·내려받기 */
+.upload { display: flex; gap: 8px; align-items: center; }
+.upload input[type=text] { flex: 1; min-width: 0; }
+.files { display: grid; gap: 6px; margin: 6px 0 10px; }
+.files .fname { font-weight: 700; word-break: break-all; }
+.btn.small { padding: 5px 10px; font-size: 13px; }
